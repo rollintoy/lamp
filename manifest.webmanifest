@@ -1,0 +1,14 @@
+{
+  "name": "LAMP - Lower-thirds And Macros for Production",
+  "short_name": "LAMP",
+  "description": "Sermon outline PDFs to lower-third PNGs and ATEM macros. Calvary Red Bank Baptist.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#033b43",
+  "theme_color": "#033b43",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
