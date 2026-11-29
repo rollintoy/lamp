@@ -16,7 +16,9 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if(req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   const path = new URL(req.url).pathname;
-  const isPage = req.mode === 'navigate' || /\/(index\.html)?$/.test(path);
+  // Only the app page itself comes from the saved copy. Do NOT include every navigation: opening a PDF in a new tab is a
+  // navigation too, and used to get index.html (another copy of LAMP) instead of the PDF.
+  const isPage = /\/(index\.html)?$/.test(path);
   // The update check fetches index.html with cache:'no-store' to look at it; let that one go to the network.
   if(req.cache === 'no-store') return;
   e.respondWith(caches.match(isPage ? './index.html' : req).then(hit => hit || fetch(req)));

@@ -2912,7 +2912,7 @@ function filenameFor(slide){
    LAMP SETTINGS  (the only place switcher facts live: change them here, nowhere else)
    Everything below is used by the macro writer; nothing is hard-coded elsewhere.
    ---------------------------------------------------------------------------- */
-const LAMP_BUILD = '2026-11-29.20';          // shown beside the version badge so you can tell which copy is deployed
+const LAMP_BUILD = '2026-11-29.21';          // shown beside the version badge so you can tell which copy is deployed
 const LAMP_CONFIG = {
   // Names ATEM uses for inputs inside macros (verified against a recorded export).
   // Camera N = the input's number on the switcher (Computer 1 is input 1).
@@ -3486,6 +3486,7 @@ const REVLOG = [
   "date": "2026-11-08",
   "title": "Brand look, macro layout, cheat sheet, checks",
   "items": [
+   "Fixed: the Docs links (quick reference, macro matrix, speaker guide) opened another copy of LAMP instead of the PDF. Needs sw.js uploaded along with index.html.",
    "Setup status colors: amber when setup is needed, red if an Export was stopped by missing setup, green when done. A status pill in the top banner shows it at a glance and jumps to what is missing. The Try a sample button moved up into step 1.",
    "ATEM section wording: \"restore\" stays lowercase in sentences (only the File > Restore menu name is capitalized), and \"Resources\" in the rehearsal sentence is now a link that opens the Resources box at the top.",
    "The ATEM one-time setup now says what to pick: the box explains the ATEM export folder (File > Save As with Media Pool and Macros ticked, into a new empty folder) and shows what the folder should contain, with one button to choose it.",
