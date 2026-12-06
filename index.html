@@ -1467,8 +1467,15 @@ function fontString(size){ return `${FONT_WEIGHT} ${size}px "${FONT_FAMILY}"`; }
 // This is the standard word-wrap algorithm — nothing sermon-specific here,
 // it just needs the canvas context so it can measure actual pixel widths
 // with the currently-set font (ctx.font must already be set by the caller).
+//
+// One sermon-specific rule sits on top: the verse reference at the end of a
+// point, e.g. "(vs. 13-29)" or "(Romans 8:28)", is treated as ONE unbreakable
+// "word" (see wrapTokens below). So instead of
+//     "II. The Necessity of Conversation (vs."  /  "13-29)"
+// the whole reference moves down together:
+//     "II. The Necessity of Conversation"  /  "(vs. 13-29)"
 function wrapSegment(ctx, text, maxWidth){
-  const words = text.split(/\s+/).filter(Boolean);
+  const words = wrapTokens(ctx, text, maxWidth);
   const lines = [];
   let cur = '';
   for(const w of words){
@@ -1484,6 +1491,34 @@ function wrapSegment(ctx, text, maxWidth){
   }
   if(cur) lines.push(cur);
   return lines;
+}
+
+// Splits one segment of slide text into the "words" wrapSegment may break
+// between. Normally that's just every space-separated word, except the
+// trailing parenthesized group (the verse reference that
+// buildSlidesForService appends, or one the user typed) is glued back into a
+// single token so a line break can only ever fall BEFORE it, never inside it.
+//   "II. The Necessity of Conversation (vs. 13-29)"
+//     -> ["II.", "The", "Necessity", "of", "Conversation", "(vs. 13-29)"]
+// Only a group at the very END of the segment counts, so an aside in the
+// middle of a point, like "(and why)", still wraps like normal words.
+// Safety valve: if the glued reference is wider than a whole line on its own
+// (only possible with a very long typed reference), it is left as separate
+// words so it can still wrap rather than run off the band.
+function wrapTokens(ctx, text, maxWidth){
+  const words = text.split(/\s+/).filter(Boolean);
+  // The segment must end with ")" for there to be a reference to protect.
+  if(!words.length || !words[words.length-1].endsWith(')')) return words;
+  // Walk back from the last word to the word that opens the group with "(".
+  let start = -1;
+  for(let i = words.length-1; i >= 0; i--){
+    if(words[i].startsWith('(')){ start = i; break; }
+  }
+  // No opening "(" (or the group is already a single word): nothing to glue.
+  if(start < 0 || start === words.length-1) return words;
+  const ref = words.slice(start).join(' ');
+  if(ctx.measureText(ref).width > maxWidth) return words; // too wide to keep whole
+  return words.slice(0, start).concat([ref]);
 }
 
 // Takes the raw editable text for a major/sub slide (e.g.
