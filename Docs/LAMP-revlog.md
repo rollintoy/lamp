@@ -3,8 +3,16 @@
 Newest first. Source of truth: `revlog.py` in the build folder; the same text appears in the app (click the version badge).
 
 ## LAMP v7 - Brand look, macro layout, cheat sheet, checks
-*2026-11-08 (updated 2026-12-06, build 2026-12-06.1)*
+*2026-11-08 (updated 2026-12-06, build 2026-12-06.3)*
 
+- Verse references stay on one line: when a point is too long for one line, the whole reference, for example (vs. 13-29), moves to the next line instead of splitting.
+- New layout: a sidebar on the left stays in view while you scroll. It shows this week's three steps (click one to jump to it), the setup status, the Export button and Resources.
+- The banner across the top keeps the church name, L.A.M.P., the acronym and Psalm 119:105, with a larger Calvary logo. What's new, Feedback and Dark mode sit on its right.
+- Step 1 folds into one line once both AM and PM are loaded; click Change… to load a different PDF.
+- Step 2: the tips fold behind Tips for reviewing. In the review table the # column is gone (the Macro column names each slide), text boxes wrap so long points are no longer cut off, and the previews are larger.
+- Step 3: once setup is done it shows one Setup ready row (folder, date, Change folders…) plus the ATEM package checkbox, instead of the full setup boxes.
+- Dark mode now uses softer, lighter grays instead of near-black teal. The banner and slide previews keep the church teal.
+- On a phone or a narrow window, the sidebar sits above the steps and Export moves to the bottom of step 3.
 - Fixed: the Resources links (quick reference, macro matrix, speaker guide) opened another copy of LAMP instead of the PDF. The cause was in sw.js (the offline helper), so upload sw.js along with index.html for this build.
 - Setup status colors: amber when setup is needed, red if an Export was stopped by missing setup, green when done (Where to save and the ATEM section). A status pill in the top banner shows it at a glance ("Setup needed: output folder + ATEM export" or "Setup ready") and jumps to what is missing when clicked.
 - The "Try a sample outline" button moved up into step 1.

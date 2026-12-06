@@ -95,18 +95,25 @@
     --heading:#033b43;     /* text color for headings/labels (dark teal on light; light teal in dark mode) */
     --field:#FFFFFF;       /* input / select background */
     --field-soft:#F8FBFB;  /* big text areas and drop zones */
+    --sidebar:#033b43;     /* left rail background (brand dark teal in light mode) */
+    --sidebar-card:rgba(255,255,255,.07); /* setup/Export card inside the rail */
   }
-  /* ---- Dark mode: same variables, night values. Toggled by the header button (data-theme on <html>). ---- */
+  /* ---- Dark mode: same variables, night values. Toggled by the header button (data-theme on <html>). ----
+     Neutral grays (not near-black teal) so the page reads lighter and calmer at night; the banner, the
+     slide previews and the accent color keep the church teal. --sidebar is the left rail (a darker gray). */
   :root[data-theme="dark"]{
     color-scheme:dark;
-    --paper:#0E1A1C;  --panel:#162326;  --ink:#E2EBEB;  --ink-soft:#9DB1B2;  --line:#2B4144;
-    --teal-pale:#1B3A3D;  --teal-mid:#2F7F88;  --accent-dark:#5FC6CA;
-    --heading:#8FDADD;  --field:#0F1B1D;  --field-soft:#0F1B1D;
+    --paper:#2B2E31;  --panel:#373A3E;  --ink:#ECEEF0;  --ink-soft:#B3B8BD;  --line:#4C5157;
+    --teal-pale:#3E4A4C;  --teal-mid:#2F7F88;  --accent-dark:#5FC6CA;
+    --heading:#9FDFE1;  --field:#2F3235;  --field-soft:#32363A;
     --error:#F0A18C;  --success:#7FD3A6;  --warn:#F2B84B;
+    --sidebar:#222427;  --sidebar-card:#2F3236;
   }
   :root[data-theme="dark"] .del-btn:hover{color:#F0A18C;}
   :root[data-theme="dark"] .pdf-status.warn{color:#F2D27A;}
   :root[data-theme="dark"] button.primary:hover{background:#0A5560;}
+  /* Dark mode: the primary button keeps brand teal but needs a lighter edge to stand out on gray */
+  :root[data-theme="dark"] button.primary{border-color:#2F7F88;}
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
   body{
@@ -116,7 +123,10 @@
     line-height:1.45;
     -webkit-font-smoothing:antialiased;
   }
-  .wrap{max-width:1080px;margin:0 auto;padding:48px 28px 120px;}
+  /* Page shell (build 2026-12-06.3): the banner runs full width across the top; under it the
+     sidebar (left) stays in view while the steps (right, .wrap) scroll. */
+  .app-shell{display:flex; align-items:flex-start;}
+  .wrap{flex:1 1 auto; min-width:0; max-width:1180px; margin:0; padding:32px 40px 120px;}
 
   /* ---- Page header ---- */
   header.top{
@@ -364,15 +374,6 @@
     #printSheet .ps-foot{margin-top:14px; font-size:9.5pt; color:#555;}
     @page{margin:14mm;}
   }
-  .counter-pill{
-    font-family:ui-monospace,monospace;
-    font-size:12px;
-    background:var(--teal-pale);
-    color:var(--heading);
-    padding:3px 7px;
-    border-radius:3px;
-    white-space:nowrap;
-  }
   select.kind-select{
     font-size:12.5px;
     padding:4px 6px;
@@ -438,11 +439,6 @@
     transition:box-shadow .1s ease;
   }
   canvas.thumb:hover{ box-shadow:0 0 0 2px var(--accent); }
-  .zoom-hint{
-    font-size:10.5px;
-    color:var(--ink-soft);
-    margin-top:3px;
-  }
 
   /* ---- Zoom modal: a large, easy-to-read preview of a single slide,
      opened by clicking any thumbnail. Same checkerboard idea, just bigger
@@ -573,13 +569,13 @@
   /* ---- LAMP header: logo, church name, acronym, verse (dark brand band) ---- */
   header.top{
     display:flex; flex-wrap:wrap; gap:16px 28px; align-items:center; justify-content:space-between;
-    background:var(--teal-deep); color:#fff; border:0; border-radius:6px;
-    padding:20px 30px; margin-bottom:34px;
+    background:var(--teal-deep); color:#fff; border:0; border-radius:0;   /* full-width banner, no rounded card */
+    padding:12px 28px; margin:0;
     border-bottom:4px solid var(--accent);
   }
   .brand{display:flex; gap:20px; align-items:center;}
   /* The logo PNG has the same #033b43 background as the band, so it blends in. */
-  .brand-logo{display:block; height:128px; width:auto; flex:0 0 auto; margin:-4px 0;}
+  .brand-logo{display:block; height:116px; width:auto; flex:0 0 auto; margin:0;}  /* fills the banner's height */
   .church{
     font-family:var(--display); font-size:20px; letter-spacing:.14em;
     text-transform:uppercase; color:var(--accent); margin-bottom:0; line-height:1.1;
@@ -695,7 +691,7 @@
   /* ---- Phone layout (people review wording on a phone): nothing may push the page wider than the screen ---- */
   @media (max-width:700px){
     .wrap{padding-left:12px; padding-right:12px;}
-    header.top{padding:16px 16px; gap:12px; margin-bottom:22px;}
+    header.top{padding:14px 16px; gap:12px;}
     .brand{gap:12px; align-items:flex-start;}
     .brand-logo{height:76px;}
     header.top h1{font-size:40px;}
@@ -709,15 +705,15 @@
     table.slide-table thead{display:none;}
     table.slide-table tr{display:grid; grid-template-columns:auto 1fr auto; gap:6px 10px; align-items:center; padding:12px 0; border-bottom:1px solid var(--line);}
     table.slide-table td{padding:0; border:0;}
+    /* columns: 1 macro, 2 type, 3 text, 4 on air, 5 preview, 6 delete (the # column was removed in 2026-12-06.3) */
     table.slide-table td:nth-child(1){grid-column:1; grid-row:1;}
     table.slide-table td:nth-child(2){grid-column:2; grid-row:1;}
-    table.slide-table td:nth-child(7){grid-column:3; grid-row:1; text-align:right;}
+    table.slide-table td:nth-child(6){grid-column:3; grid-row:1; text-align:right;}
     table.slide-table td:nth-child(3){grid-column:1 / -1; grid-row:2;}
     table.slide-table td:nth-child(4){grid-column:1 / -1; grid-row:3;}
+    table.slide-table td:nth-child(4)::before{content:"On air (s)"; display:block; font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); margin-bottom:2px;}
     table.slide-table td:nth-child(5){grid-column:1 / -1; grid-row:4;}
-    table.slide-table td:nth-child(5)::before{content:"On air (s)"; display:block; font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); margin-bottom:2px;}
-    table.slide-table td:nth-child(6){grid-column:1 / -1; grid-row:5;}
-    table.slide-table td:nth-child(6) canvas{max-width:100%; height:auto;}
+    table.slide-table td:nth-child(5) canvas{width:100%; max-width:100%; height:auto;}
     table.slide-table input.text-field{width:100%; box-sizing:border-box;}
   }
   /* Resources strip near the top of the page */
@@ -736,6 +732,77 @@
   .web-only{display:none !important;}
   body.is-web .web-only{display:flex !important;}
   body.is-web a.web-only{display:inline-block !important;}
+
+  /* ==========================================================================
+     LAYOUT 2026-12-06.3: sidebar, collapsible step 1, review tips, compact step 3
+     ========================================================================== */
+  /* ---- Sidebar: this week's steps, setup + Export, Resources. Sticky so it stays put while the steps scroll. ---- */
+  .sidebar{position:sticky; top:0; flex:0 0 280px; width:280px; height:100vh; overflow-y:auto;
+    background:var(--sidebar); color:#DCEBEC; padding:22px 18px 28px; display:flex; flex-direction:column; gap:20px; font-size:14px;}
+  .sb-h{margin:0 0 6px; font-family:var(--display); font-weight:400; letter-spacing:.12em; font-size:16px; color:var(--accent);}
+  /* step links: number circle (green tick when done), name, one-line status */
+  .sb-nav a{display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:6px; color:#fff; text-decoration:none;}
+  .sb-nav a:hover{background:rgba(57,175,180,.16);}
+  .sb-nav a.current{background:rgba(57,175,180,.24);}
+  .sb-num{flex:none; width:24px; height:24px; border-radius:50%; display:grid; place-items:center; font-size:12px; font-weight:700;
+    border:2px solid var(--accent); color:#fff;}
+  .sb-num.done{background:#2F7D5C; border-color:#2F7D5C;}
+  .sb-nav small{display:block; color:#A9CBCD; font-size:12px; line-height:1.3;}
+  /* setup status + Export card */
+  .sb-card{background:var(--sidebar-card); border-radius:8px; padding:12px; display:flex; flex-direction:column; gap:8px;}
+  .sb-card .status-pill{align-self:flex-start;}
+  .sb-where{font-size:13px; color:#DCEBEC; line-height:1.35; word-break:break-word;}
+  .sidebar .save-bar{margin:0; padding:0; border:0; flex-direction:column; align-items:stretch; gap:8px; color:#A9CBCD;}
+  .sidebar #genSummary{font-size:12px; color:#A9CBCD; line-height:1.35;}
+  .sidebar #generateBtn{width:100%; padding:12px; font-size:16px; border-radius:6px;}
+  .sidebar #generateBtn:disabled{opacity:.55;}
+  /* Resources live in the sidebar as a compact list: name + its buttons (descriptions hidden; hover shows them) */
+  .sidebar .resources{margin:0;}
+  .sidebar .res-h{font-size:16px; color:var(--accent); letter-spacing:.12em;}
+  .sidebar .res-sub{display:none;}
+  .sidebar .res-grid{display:flex; flex-direction:column; gap:10px; margin-top:4px;}
+  .sidebar .res-card{background:transparent; border:0; padding:0; gap:4px; color:#fff; font-size:13.5px;}
+  .sidebar .res-card > span{display:none;}
+  .sidebar .res-card > span#updStatus{display:block; font-size:12px; color:#A9CBCD;}
+  .sidebar .res-btns{gap:6px;}
+  .sidebar .res-card .ghost.small, .sidebar .res-card a.ghost.small{color:#DCEBEC; border-color:rgba(220,235,236,.45); font-size:12px; padding:3px 9px; background:transparent;}
+  .sidebar .res-card .ghost.small:hover{background:rgba(57,175,180,.25);}
+  body.is-web .sidebar .res-card.web-only{display:flex !important;}
+  /* the rail's color runs the full height of the page, even below the sticky sidebar */
+  @media (min-width:901px){ .app-shell{background:linear-gradient(to right, var(--sidebar) 280px, transparent 280px);} }
+  .sidebar #updStatus span{color:inherit;}
+  /* ---- Step 1: once both services are loaded, the loader folds into a one-line summary ---- */
+  .loaded-summary{display:none; align-items:center; gap:10px 14px; flex-wrap:wrap; font-size:14px;}
+  .loaded-summary .svc-chip{background:var(--field-soft); border:1px solid var(--line); border-radius:8px; padding:7px 12px;}
+  .loaded-summary .svc-chip b{color:var(--heading); margin-right:6px;}
+  #loadPanel.collapsed .loaded-summary{display:flex;}
+  #loadPanel.collapsed > :not(.loaded-summary){display:none !important;}
+  #loadPanel.can-collapse:not(.collapsed) .loaded-summary{display:flex; margin-bottom:14px;}
+  /* ---- Step 2: the six tips fold behind one line ---- */
+  details.tips summary{cursor:pointer; font-size:14px; font-weight:600; color:var(--heading); margin-bottom:6px;}
+  details.tips .step-list{margin-top:4px;}
+  /* review table text boxes wrap instead of cutting long points off */
+  textarea.text-field{display:block; width:100%; font-size:13.5px; line-height:1.35; padding:6px 8px; border:1px solid var(--line); border-radius:3px;
+    font-family:'Public Sans',sans-serif; background:var(--field); color:var(--ink); resize:none; overflow:hidden; min-height:32px;}
+  textarea.text-field:focus{outline:2px solid var(--teal-mid); outline-offset:0;}
+  table.slide-table canvas.thumb{width:300px; max-width:100%;}
+  /* ---- Step 3: once setup is done, one "Setup ready" row replaces the setup boxes ---- */
+  .ready-row{display:none; align-items:center; gap:10px 18px; flex-wrap:wrap; padding:12px 14px; border:1px solid var(--success);
+    border-radius:var(--radius); background:color-mix(in srgb, var(--success) 7%, var(--panel)); font-size:14px;}
+  .ready-row .ok{color:var(--success); font-weight:700;}
+  .ready-row .link-btn{margin-left:auto; background:none; border:0; padding:0; color:var(--heading); text-decoration:underline; font-size:13.5px;}
+  #generatePanel.compact .ready-row{display:flex;}
+  #generatePanel.compact .where-box, #generatePanel.compact .part-a{display:none;}
+  #generatePanel.compact .atem-box{border:0; padding:10px 2px 0; margin-top:6px;}
+  #generatePanel.compact .atem-box > :not(.check){display:none !important;}
+  #generatePanel.compact .atem-box .check{font-weight:400; color:var(--ink);}
+  /* ---- Narrow screens (under 900px): the sidebar becomes a block above the steps and Export goes back into step 3 ---- */
+  @media (max-width:900px){
+    .app-shell{display:block;}
+    .sidebar{position:static; width:auto; height:auto; overflow:visible; padding:14px 16px; gap:14px;}
+    .sb-nav{display:none;}
+    .wrap{padding:20px 16px 100px;}
+  }
 </style>
 <script>
 /* Apply the saved (or system) theme BEFORE the page paints, so dark mode never flashes white. */
@@ -789,8 +856,6 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
 </script>
 </head>
 <body>
-<div class="wrap">
-
   <header class="top">
     <div class="brand">
       <!-- Church logo, embedded as base64 so this stays a single self-contained file -->
@@ -802,34 +867,48 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
         <p class="verse">&ldquo;Thy word is a lamp unto my feet, and a light unto my path.&rdquo; &mdash; Psalm 119:105</p>
       </div>
     </div>
+    <!-- Banner buttons. The setup status pill moved to the sidebar card in 2026-12-06.3. -->
     <div class="badge-strip">
-      <!-- Setup status: green when the output folder (and ATEM export, if used) are set up, amber when not. Click to jump to what is missing. -->
-      <button type="button" class="status-pill needed" id="setupPill" title="Click to go to the setup items">Setup: checking&hellip;</button>
-      <span class="sep">&middot;</span>
-      <span>1920&times;1080 PNGs</span>
-      <span class="sep">&middot;</span>
-      <span>Chrome or Edge</span>
-      <span class="sep">&middot;</span>
       <button type="button" class="fb-btn" id="newBtn" title="See what changed in this build">What&rsquo;s new<span class="new-dot" id="newDot" style="display:none;" aria-label="new changes"></span></button>
       <button type="button" class="fb-btn" id="feedbackBtn">Feedback</button>
-      <span class="sep">&middot;</span>
       <button type="button" class="fb-btn" id="themeBtn" aria-pressed="false" title="Switch between light and dark mode">Dark mode</button>
     </div>
   </header>
 
-  <!-- Resources: handouts and checklists kept together at the top so the steps below stay uncluttered -->
-  <details class="resources" id="resources" aria-label="Resources">
-    <summary class="res-h">Resources <span class="res-sub">user guide, speaker guide, checklist, updates</span></summary>
-    <div class="res-grid">
-      <div class="res-card web-only"><b>User guide</b><span>The full guide for directors and operators: one-time setup, every week, service day, troubleshooting.</span><div class="res-btns"><a class="ghost small" href="Docs/LAMP-user-guide.pdf" target="_blank" rel="noopener">Open PDF</a><a class="ghost small" href="Docs/LAMP-user-guide.docx" download>Word version</a></div></div>
-      <div class="res-card"><b>Guest speaker guide</b><span>One page showing how to format an outline, with examples. Send it to guest speakers.</span><div class="res-btns"><button type="button" class="ghost small" id="speakerGuideBtn">Print or save as PDF</button><a class="ghost small web-only" href="Docs/LAMP-speaker-guide.pdf" target="_blank" rel="noopener">Open ready-made PDF</a></div></div>
-      <div class="res-card"><b>Rehearsal checklist</b><span>Test a Restore on a weeknight. Tick it on screen, save the results, or print it.</span><div class="res-btns"><button type="button" class="ghost small" id="rehearseBtn">Open checklist</button></div></div>
-      <!-- The cards below link to files in the Docs folder of the GitHub site, so they only show when LAMP is opened from the web address (not as a plain file) -->
-      <div class="res-card web-only"><b>App updates</b><span id="updStatus">Build <span id="updBuild"></span>. Last checked: <span id="updLast">never</span>.</span><div class="res-btns"><button type="button" class="ghost small" id="updCheckBtn">Check for updates</button></div><div class="upd-result" id="updResult" aria-live="polite"></div></div>
-      <div class="res-card web-only"><b>Quick reference</b><span>One page: the weekly steps from sermon PDF to ATEM.</span><div class="res-btns"><a class="ghost small" href="Docs/LAMP-quick-reference.pdf" target="_blank" rel="noopener">Open PDF</a><a class="ghost small" href="Docs/LAMP-quick-reference.docx" download>Word version</a></div></div>
-      <div class="res-card web-only"><b>Service macro matrix</b><span>What each fixed ATEM macro (Reset, Songs, Video, Message, Prayer, Clear) sets.</span><div class="res-btns"><a class="ghost small" href="Docs/LAMP-macro-matrix.pdf" target="_blank" rel="noopener">Open PDF</a></div></div>
+<div class="app-shell">
+  <!-- ======================= SIDEBAR =======================
+       Stays in view while the steps scroll (wide screens). Holds this week's progress (links to each step),
+       the setup status pill, the Export button (the .save-bar from step 3 is moved in here by placeSaveBar()),
+       and Resources. Under 900px wide it becomes a plain block above the steps and Export returns to step 3. -->
+  <aside class="sidebar" id="sidebar" aria-label="This week and resources">
+    <nav class="sb-nav" aria-label="Steps">
+      <h2 class="sb-h">This week</h2>
+      <a href="#step1" data-step="1"><span class="sb-num" id="sbNum1">1</span><span>Load sermon<small id="sbStat1">Nothing loaded yet</small></span></a>
+      <a href="#step2" data-step="2"><span class="sb-num" id="sbNum2">2</span><span>Review slides<small id="sbStat2">No slides yet</small></span></a>
+      <a href="#step3" data-step="3"><span class="sb-num" id="sbNum3">3</span><span>Build files<small id="sbStat3">Not exported yet</small></span></a>
+    </nav>
+    <div class="sb-card" id="sbCard">
+      <!-- Setup status: green when the output folder (and ATEM export, if used) are set up, amber when not. Click to jump to what is missing. -->
+      <button type="button" class="status-pill needed" id="setupPill" title="Click to go to the setup items">Setup: checking&hellip;</button>
+      <div class="sb-where" id="sbWhere"></div>
     </div>
-  </details>
+    <!-- Resources: handouts, checklists and app updates, listed in the sidebar (open by default; click the heading to fold it) -->
+    <details class="resources" id="resources" aria-label="Resources" open>
+      <summary class="res-h">Resources <span class="res-sub">user guide, speaker guide, checklist, updates</span></summary>
+      <div class="res-grid">
+        <div class="res-card web-only"><b>User guide</b><span>The full guide for directors and operators: one-time setup, every week, service day, troubleshooting.</span><div class="res-btns"><a class="ghost small" href="Docs/LAMP-user-guide.pdf" target="_blank" rel="noopener">Open PDF</a><a class="ghost small" href="Docs/LAMP-user-guide.docx" download>Word version</a></div></div>
+        <div class="res-card web-only"><b>Quick reference</b><span>One page: the weekly steps from sermon PDF to ATEM.</span><div class="res-btns"><a class="ghost small" href="Docs/LAMP-quick-reference.pdf" target="_blank" rel="noopener">Open PDF</a><a class="ghost small" href="Docs/LAMP-quick-reference.docx" download>Word version</a></div></div>
+        <div class="res-card"><b>Guest speaker guide</b><span>One page showing how to format an outline, with examples. Send it to guest speakers.</span><div class="res-btns"><button type="button" class="ghost small" id="speakerGuideBtn">Print or save as PDF</button><a class="ghost small web-only" href="Docs/LAMP-speaker-guide.pdf" target="_blank" rel="noopener">Open ready-made PDF</a></div></div>
+        <div class="res-card web-only"><b>Service macro matrix</b><span>What each fixed ATEM macro (Reset, Songs, Video, Message, Prayer, Clear) sets.</span><div class="res-btns"><a class="ghost small" href="Docs/LAMP-macro-matrix.pdf" target="_blank" rel="noopener">Open PDF</a></div></div>
+        <div class="res-card"><b>Rehearsal checklist</b><span>Test a Restore on a weeknight. Tick it on screen, save the results, or print it.</span><div class="res-btns"><button type="button" class="ghost small" id="rehearseBtn">Open checklist</button></div></div>
+        <div class="res-card web-only"><b>App updates</b><span id="updStatus">Build <span id="updBuild"></span>. Last checked: <span id="updLast">never</span>.</span><div class="res-btns"><button type="button" class="ghost small" id="updCheckBtn">Check for updates</button></div><div class="upd-result" id="updResult" aria-live="polite"></div></div>
+      </div>
+    </details>
+  </aside>
+
+<div class="wrap">
+
+
   
 
   <!-- Filled in by showCompatNote() at the bottom of the script, once we
@@ -837,14 +916,16 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
   <div class="compat-note" id="compatNote" style="display:none;"></div>
 
   <!-- ======================= STEP 1: LOAD ======================= -->
-  <div class="step">
+  <div class="step" id="step1">
     <div class="step-num" id="stepNum1">1</div>
     <div class="step-body">
       <div class="step-title">Load the sermon PDF</div>
       <p class="step-desc">Drop the speaker&rsquo;s sermon PDF into the AM or PM box, or pick it from the shared folder. Load one PDF per service; skip PM if there is no evening service.</p>
     </div>
   </div>
-  <section class="panel">
+  <section class="panel" id="loadPanel">
+    <!-- Shown once both AM and PM are loaded: one line per service, and a button to open the loader again (updateLoadedSummary) -->
+    <div class="loaded-summary" id="loadedSummary"><span id="loadedChips"></span><button type="button" class="ghost small" id="loaderToggle">Change&hellip;</button></div>
     <div class="pdf-loader">
       <div class="pdf-drop" id="dropAM">
         <h4>AM sermon PDF</h4>
@@ -895,10 +976,12 @@ B. Because of the Message (3:15-4:2)
   </section>
 
   <!-- ======================= STEP 2: REVIEW ======================= -->
-  <div class="step">
+  <div class="step" id="step2">
     <div class="step-num" id="stepNum2">2</div>
     <div class="step-body">
       <div class="step-title">Review the slides</div>
+      <!-- Tips fold behind one line so the slides sit higher on the page -->
+      <details class="tips" id="reviewTips"><summary>Tips for reviewing</summary>
       <ul class="step-list">
         <li>Check every slide, for both AM and PM.</li>
         <li>Fix any text directly in its box.</li>
@@ -906,12 +989,14 @@ B. Because of the Message (3:15-4:2)
         <li>To force a line break, type <code>|</code> in the text.</li>
         <li><b>On air</b> is how long the lower third stays up. LAMP suggests a time from the text length; type your own to change it.</li>
         <li>Click a preview to enlarge it.</li>
+        <li>An edited row shows <b>reset to parsed text</b> to undo the edit.</li>
       </ul>
+      </details>
       <p class="step-desc cam-row" style="margin-top:6px;">
         <span>Preview over a camera shot:</span>
-        <button type="button" class="ghost small" id="camBtn">Choose image&hellip;</button>
+        <button type="button" class="ghost small" id="camBtn" title="Use a screenshot of a real camera frame. It only appears behind the previews here; it is never saved into your PNGs.">Choose image&hellip;</button>
         <button type="button" class="ghost small" id="camClear" style="display:none;">Clear</button>
-        <span class="hint-pipe">Use a screenshot of a real camera frame. It only appears behind the previews here; it is never saved into your PNGs.</span>
+        <span class="hint-pipe">Preview only, never saved into the PNGs.</span>
         <input type="file" id="camFile" accept="image/*" style="display:none;">
       </p>
     </div>
@@ -922,14 +1007,22 @@ B. Because of the Message (3:15-4:2)
   </section>
 
   <!-- ======================= STEP 3: SAVE ======================= -->
-  <div class="step">
+  <div class="step" id="step3">
     <div class="step-num" id="stepNum3">3</div>
     <div class="step-body">
       <div class="step-title">Build this week&rsquo;s files</div>
-      <p class="step-desc">Pick where to save, choose what to create, then click Export once. Everything goes into one dated folder: <code>[date]/AM/</code> and <code>[date]/PM/</code>.</p>
+      <p class="step-desc">Check where to save and what to create, then click <b>Export</b> once (<span id="exportWhere">in the sidebar</span>). Everything goes into one dated folder: <code>[date]/AM/</code> and <code>[date]/PM/</code>.</p>
     </div>
   </div>
   <section class="panel" id="generatePanel">
+    <!-- Compact view, shown once setup is done (updateCompactStep3): replaces the Where to save box and part A.
+         Its date box mirrors #serviceDate. "Change folders" shows the full boxes again. -->
+    <div class="ready-row" id="readyRow">
+      <span class="ok">&#10003; Setup ready</span>
+      <span>Save to <b id="readyFolder"></b> / <input type="date" id="readyDate" aria-label="Folder date"></span>
+      <span class="ready-parts">Lower-third slides always; ATEM package below.</span>
+      <button type="button" class="link-btn" id="readyChange">Change folders&hellip;</button>
+    </div>
     <!-- Where and when: set once here; everything below is saved to this folder/date -->
     <div class="sub-sec where-box">
       <h3 class="sub-h">Where to save</h3>
@@ -949,7 +1042,7 @@ B. Because of the Message (3:15-4:2)
       </div>
     </div>
     <!-- Part A: the lower-third images -->
-    <div class="sub-sec">
+    <div class="sub-sec part-a">
       <h3 class="sub-h"><span class="sub-badge">A</span> Lower-third slides</h3>
       <p class="sub-desc">One 1920&times;1080 transparent image per slide, for DSK 2. Always created.</p>
     </div>
@@ -995,7 +1088,8 @@ B. Because of the Message (3:15-4:2)
     <div class="done-panel" id="donePanel" style="display:none;"></div>
   </section>
 
-</div>
+</div><!-- /.wrap -->
+</div><!-- /.app-shell -->
 
 <!-- ======================= ZOOM MODAL ======================= -->
 <!-- Hidden by default (display:none). openModal()/closeModal() toggle it,
@@ -1467,8 +1561,15 @@ function fontString(size){ return `${FONT_WEIGHT} ${size}px "${FONT_FAMILY}"`; }
 // This is the standard word-wrap algorithm — nothing sermon-specific here,
 // it just needs the canvas context so it can measure actual pixel widths
 // with the currently-set font (ctx.font must already be set by the caller).
+//
+// One sermon-specific rule sits on top: the verse reference at the end of a
+// point, e.g. "(vs. 13-29)" or "(Romans 8:28)", is treated as ONE unbreakable
+// "word" (see wrapTokens below). So instead of
+//     "II. The Necessity of Conversation (vs."  /  "13-29)"
+// the whole reference moves down together:
+//     "II. The Necessity of Conversation"  /  "(vs. 13-29)"
 function wrapSegment(ctx, text, maxWidth){
-  const words = text.split(/\s+/).filter(Boolean);
+  const words = wrapTokens(ctx, text, maxWidth);
   const lines = [];
   let cur = '';
   for(const w of words){
@@ -1484,6 +1585,34 @@ function wrapSegment(ctx, text, maxWidth){
   }
   if(cur) lines.push(cur);
   return lines;
+}
+
+// Splits one segment of slide text into the "words" wrapSegment may break
+// between. Normally that's just every space-separated word, except the
+// trailing parenthesized group (the verse reference that
+// buildSlidesForService appends, or one the user typed) is glued back into a
+// single token so a line break can only ever fall BEFORE it, never inside it.
+//   "II. The Necessity of Conversation (vs. 13-29)"
+//     -> ["II.", "The", "Necessity", "of", "Conversation", "(vs. 13-29)"]
+// Only a group at the very END of the segment counts, so an aside in the
+// middle of a point, like "(and why)", still wraps like normal words.
+// Safety valve: if the glued reference is wider than a whole line on its own
+// (only possible with a very long typed reference), it is left as separate
+// words so it can still wrap rather than run off the band.
+function wrapTokens(ctx, text, maxWidth){
+  const words = text.split(/\s+/).filter(Boolean);
+  // The segment must end with ")" for there to be a reference to protect.
+  if(!words.length || !words[words.length-1].endsWith(')')) return words;
+  // Walk back from the last word to the word that opens the group with "(".
+  let start = -1;
+  for(let i = words.length-1; i >= 0; i--){
+    if(words[i].startsWith('(')){ start = i; break; }
+  }
+  // No opening "(" (or the group is already a single word): nothing to glue.
+  if(start < 0 || start === words.length-1) return words;
+  const ref = words.slice(start).join(' ');
+  if(ctx.measureText(ref).width > maxWidth) return words; // too wide to keep whole
+  return words.slice(0, start).concat([ref]);
 }
 
 // Takes the raw editable text for a major/sub slide (e.g.
@@ -1665,12 +1794,11 @@ function renderReviewPanel(){
     const table = document.createElement('table');
     table.className = 'slide-table';
     table.innerHTML = `<thead><tr>
-        <th style="width:60px;">#</th>
         <th style="width:84px;">Macro</th>
         <th style="width:80px;">Type</th>
         <th>Text</th>
         <th style="width:84px;" title="How long the lower third stays on screen. Suggested from the text length; type a number to override.">On air (s)</th>
-        <th style="width:150px;">Preview</th>
+        <th style="width:316px;">Preview</th>
         <th style="width:30px;"></th>
       </tr></thead>`;
     const tbody = document.createElement('tbody');
@@ -1678,10 +1806,8 @@ function renderReviewPanel(){
     for(const [slideIdx, slide] of slides.entries()){
       const tr = document.createElement('tr');
 
-      // --- Column: file-naming counter (00, 01, 01a, ...) ---
-      const tdCounter = document.createElement('td');
-      tdCounter.innerHTML = `<span class="counter-pill">${slide.counter}</span>`;
-      tr.appendChild(tdCounter);
+      // (The file-naming counter column (00, 01, 01a...) was removed in 2026-12-06.3: the Macro column
+      //  already names each slide (Pt 1a). The counter still names the PNG files; see renumberService.)
 
       // --- Column: the ATEM macro this slide becomes (button name + slot number) ---
       // slot = first weekly slot + the slide's position, exactly as buildAtemXml() assigns it.
@@ -1712,29 +1838,24 @@ function renderReviewPanel(){
       // Title slides get two boxes (title, reference); major/sub slides
       // get one box holding the whole on-slide string. See Section 4 for
       // why these are shaped differently.
+      // The boxes are one-row <textarea>s (made by makeTextBox) so a long point wraps instead of being cut off.
       const tdText = document.createElement('td');
       if(slide.kind === 'title'){
-        const inTitle = document.createElement('input');
-        inTitle.className = 'text-field';
+        const inTitle = makeTextBox();
         inTitle.value = slide.titleText;
         inTitle.style.marginBottom = '5px';
         inTitle.addEventListener('input', () => { slide.titleText = inTitle.value; scheduleThumb(slide); });
-        const inRef = document.createElement('input');
-        inRef.className = 'text-field';
+        const inRef = makeTextBox();
         inRef.value = slide.refText;
         inRef.addEventListener('input', () => { slide.refText = inRef.value; scheduleThumb(slide); });
         tdText.appendChild(inTitle);
         tdText.appendChild(inRef);
       } else {
-        const inp = document.createElement('input');
-        inp.className = 'text-field';
+        const inp = makeTextBox();
         inp.value = slide.fullText;
+        inp.title = 'Type | to force a line break';   // the tip used to be repeated under every row
         inp.addEventListener('input', () => { slide.fullText = inp.value; scheduleThumb(slide); });
         tdText.appendChild(inp);
-        const hint = document.createElement('div');
-        hint.className = 'hint-pipe';
-        hint.textContent = 'type | to force a line break';
-        tdText.appendChild(hint);
       }
       // Reset link: appears only once the text differs from what was first parsed/imported,
       // so a fat-fingered edit can be undone with one click.
@@ -1746,7 +1867,7 @@ function renderReviewPanel(){
         ? (slide.titleText !== slide.orig.titleText || slide.refText !== slide.orig.refText)
         : slide.fullText !== slide.orig.fullText;
       const syncReset = () => { resetLink.style.display = isEdited() ? '' : 'none'; };
-      tdText.querySelectorAll('input').forEach(i => i.addEventListener('input', syncReset));
+      tdText.querySelectorAll('textarea').forEach(i => i.addEventListener('input', syncReset));
       resetLink.addEventListener('click', () => { Object.assign(slide, slide.orig); renderReviewPanel(); });
       syncReset();
       tdText.appendChild(resetLink);
@@ -1775,7 +1896,7 @@ function renderReviewPanel(){
       });
       holdNote.addEventListener('click', () => { delete slide.holdSec; syncHold(); });
       // when the text changes, an automatic hold follows it
-      tdText.querySelectorAll('input').forEach(i => i.addEventListener('input', () => { if(!(slide.holdSec > 0)) syncHold(); }));
+      tdText.querySelectorAll('textarea').forEach(i => i.addEventListener('input', () => { if(!(slide.holdSec > 0)) syncHold(); }));
       syncHold();
       tdHold.appendChild(holdIn); tdHold.appendChild(holdNote);
       tr.appendChild(tdHold);
@@ -1793,11 +1914,7 @@ function renderReviewPanel(){
       canvas.dataset.slideId = slide.id;
       canvas.title = 'Click to enlarge';
       canvas.addEventListener('click', () => openModal(slide.id));
-      tdPreview.appendChild(canvas);
-      const hint = document.createElement('div');
-      hint.className = 'zoom-hint';
-      hint.textContent = 'click to enlarge';
-      tdPreview.appendChild(hint);
+      tdPreview.appendChild(canvas);   // (the "click to enlarge" line under each preview is now one of the Step 2 tips)
       tr.appendChild(tdPreview);
 
       // --- Column: delete row ---
@@ -1837,8 +1954,34 @@ function renderReviewPanel(){
   }
 
   drawAllThumbs();
+  fitAllTextBoxes();          // size each text box to its text now that the table is on the page
   updateGenerateAvailability();
 }
+
+// One review-table text box: a one-row <textarea> that grows to fit its text, so long points wrap
+// instead of scrolling out of sight. Enter is ignored and pasted line breaks become spaces, because
+// slide text is one line; a forced break on the slide is still typed as |.
+function makeTextBox(){
+  const t = document.createElement('textarea');
+  t.className = 'text-field';
+  t.rows = 1;
+  t.spellcheck = true;
+  t.addEventListener('keydown', e => { if(e.key === 'Enter') e.preventDefault(); });
+  t.addEventListener('input', () => {
+    if(/[\r\n]/.test(t.value)){ const pos = t.selectionStart; t.value = t.value.replace(/\s*[\r\n]+\s*/g, ' '); t.selectionStart = t.selectionEnd = Math.min(pos, t.value.length); }
+    fitTextBox(t);
+  });
+  return t;
+}
+// Grows/shrinks a text box to fit its content (height follows scrollHeight).
+function fitTextBox(t){
+  t.style.height = 'auto';
+  t.style.height = (t.scrollHeight + 2) + 'px';   // +2 = top and bottom border
+}
+function fitAllTextBoxes(){
+  document.querySelectorAll('#reviewPanel textarea.text-field').forEach(fitTextBox);
+}
+window.addEventListener('resize', () => { clearTimeout(fitAllTextBoxes._t); fitAllTextBoxes._t = setTimeout(fitAllTextBoxes, 120); });
 
 // Recomputes every slide's file-naming counter in a service, in order.
 // Needed whenever a slide is added, removed, or has its major/sub type
@@ -1916,6 +2059,8 @@ function updateGenerateAvailability(){
       if(over.length) summary.textContent += `  \u00B7  ${over.join('/')} has more than ${ATEM_STILL_LIMIT} slides: no ATEM package can be made`;
     }
   }
+  updateLoadedSummary();   // step 1 one-line summary (layout helpers section)
+  updateSidebar();         // sidebar step statuses
 }
 
 
@@ -2919,7 +3064,7 @@ function filenameFor(slide){
    LAMP SETTINGS  (the only place switcher facts live: change them here, nowhere else)
    Everything below is used by the macro writer; nothing is hard-coded elsewhere.
    ---------------------------------------------------------------------------- */
-const LAMP_BUILD = '2026-12-06.2';          // shown beside the version badge so you can tell which copy is deployed
+const LAMP_BUILD = '2026-12-06.3';          // shown beside the version badge so you can tell which copy is deployed
 const LAMP_CONFIG = {
   // Names ATEM uses for inputs inside macros (verified against a recorded export).
   // Camera N = the input's number on the switcher (Computer 1 is input 1).
@@ -3313,7 +3458,138 @@ outLoadHandle().then(h => { if(h){ outputHandle = h; paintOutput(); } });
 paintOutput();
 
 
-// "Resources" link in the ATEM section: open the Resources box at the top and scroll to it.
+/* ============================================================================
+   LAYOUT HELPERS (build 2026-12-06.3)
+   ----------------------------------------------------------------------------
+   The sidebar (step statuses, setup pill, Export), the folding Step 1 summary
+   and the compact Step 3 row. All of these only change what is shown; the
+   load / parse / export code above is unchanged and still owns the data.
+   ============================================================================ */
+var lastExport = null;          // set by showDonePanel(): { when: Date, where: 'Folder / date' }
+var loaderOpenedByUser = false; // true after "Change..." in step 1, until the next load folds it again
+var step3Expanded = false;      // true after "Change folders..." in the compact step 3 row
+
+// Sidebar: one status line per step, green tick on finished steps, plus where Export will save.
+function updateSidebar(){
+  const stat1 = document.getElementById('sbStat1');
+  if(!stat1) return;                                  // sidebar not on the page yet (very early calls)
+  const am = slideState.AM.length, pm = slideState.PM.length;
+  const loaded = ['AM','PM'].filter(s => slideState[s].length);
+  stat1.textContent = loaded.length ? loaded.join(' + ') + ' loaded' : 'Nothing loaded yet';
+  document.getElementById('sbStat2').textContent = (am + pm)
+    ? `${am + pm} slide${am + pm === 1 ? '' : 's'}` + (am && pm ? ` (AM ${am}, PM ${pm})` : '')
+    : 'No slides yet';
+  document.getElementById('sbStat3').textContent = lastExport
+    ? 'Exported ' + lastExport.when.toLocaleTimeString(undefined, { hour:'numeric', minute:'2-digit' })
+    : 'Not exported yet';
+  document.getElementById('sbNum1').classList.toggle('done', loaded.length > 0);
+  document.getElementById('sbNum2').classList.toggle('done', am + pm > 0);
+  document.getElementById('sbNum3').classList.toggle('done', !!lastExport);
+  document.getElementById('sbNum1').textContent = loaded.length ? '✓' : '1';
+  document.getElementById('sbNum2').textContent = am + pm ? '✓' : '2';
+  document.getElementById('sbNum3').textContent = lastExport ? '✓' : '3';
+  // "Lower Thirds / 2026-12-13 · ATEM package on" under the setup pill
+  const date = (document.getElementById('serviceDate') || {}).value || 'undated';
+  const atemOn = document.getElementById('atemOn');
+  document.getElementById('sbWhere').textContent =
+    (outputHandle ? outputHandle.name + ' / ' + date : 'Output folder not chosen yet')
+    + ' · ATEM package ' + (atemOn && atemOn.checked ? 'on' : 'off');
+  const folder = document.getElementById('readyFolder');
+  if(folder) folder.textContent = outputHandle ? outputHandle.name : '';
+}
+
+// Step 1: once BOTH services are loaded, the drop boxes fold into one line per service with a
+// "Change..." button. With only one service loaded the boxes stay open, so the other PDF can be
+// dropped in. A load with a warning or error keeps them open too, so the message stays visible.
+function updateLoadedSummary(){
+  const panel = document.getElementById('loadPanel');
+  if(!panel) return;
+  const chips = [];
+  for(const svc of ['AM','PM']){
+    const slides = slideState[svc];
+    if(!slides.length) continue;
+    const t = slides.find(s => s.kind === 'title');
+    const name = t ? `"${t.titleText}"${t.refText ? ' (' + t.refText + ')' : ''}` : '';
+    chips.push(`<span class="svc-chip"><b>${svc}</b>${escapeHtmlLite(name)} · ${slides.length} slide${slides.length === 1 ? '' : 's'}</span>`);
+  }
+  document.getElementById('loadedChips').innerHTML = chips.join(' ');
+  const both = slideState.AM.length > 0 && slideState.PM.length > 0;
+  const hasProblem = !!panel.querySelector('.pdf-status.warn, .pdf-status.err');
+  panel.classList.toggle('can-collapse', both);
+  panel.classList.toggle('collapsed', both && !hasProblem && !loaderOpenedByUser);
+  document.getElementById('loaderToggle').textContent = panel.classList.contains('collapsed') ? 'Change…' : 'Hide';
+}
+function escapeHtmlLite(t){ return String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+document.getElementById('loaderToggle').addEventListener('click', () => {
+  loaderOpenedByUser = document.getElementById('loadPanel').classList.contains('collapsed');
+  updateLoadedSummary();
+});
+// A new load (PDF, shared folder, paste or sample) folds the loader again once both services are in.
+['pickAM','pickPM','parseBtn','sampleBtn'].forEach(id => {
+  const b = document.getElementById(id); if(b) b.addEventListener('click', () => { loaderOpenedByUser = false; });
+});
+['dropAM','dropPM'].forEach(id => {
+  const d = document.getElementById(id); if(d) d.addEventListener('drop', () => { loaderOpenedByUser = false; });
+});
+document.getElementById('folderList').addEventListener('click', () => { loaderOpenedByUser = false; });
+
+// Step 3: when nothing needs setting up, show the one "Setup ready" row (folder, date, Change folders)
+// instead of the Where to save box and part A. Any missing setup shows the full boxes again.
+function updateCompactStep3(ready){
+  const panel = document.getElementById('generatePanel');
+  if(!panel) return;
+  panel.classList.toggle('compact', ready && !step3Expanded);
+  const rd = document.getElementById('readyDate'), sd = document.getElementById('serviceDate');
+  if(rd && sd && rd.value !== sd.value) rd.value = sd.value;
+}
+// The compact row's date box and the real Folder date box mirror each other.
+document.getElementById('readyDate').addEventListener('change', e => {
+  const sd = document.getElementById('serviceDate');
+  sd.value = e.target.value; sd.dispatchEvent(new Event('change', { bubbles:true })); updateSidebar();
+});
+document.getElementById('serviceDate').addEventListener('change', () => {
+  document.getElementById('readyDate').value = document.getElementById('serviceDate').value; updateSidebar();
+});
+document.getElementById('atemOn').addEventListener('change', updateSidebar);
+document.getElementById('readyChange').addEventListener('click', () => {
+  step3Expanded = true; updateCompactStep3(false);
+  document.querySelector('.where-box').scrollIntoView({ behavior:'smooth', block:'center' });
+});
+
+// Export lives in the sidebar on wide screens and back in step 3 under 900px (phones, narrow windows).
+function placeSaveBar(){
+  const bar = document.querySelector('.save-bar');
+  const narrow = window.matchMedia('(max-width:900px)').matches;
+  const home = document.getElementById('genLog');                 // the bar sits just above the export log in step 3
+  if(narrow && bar.parentElement.id !== 'generatePanel') home.before(bar);
+  if(!narrow && bar.parentElement.id !== 'sbCard') document.getElementById('sbCard').appendChild(bar);
+  const where = document.getElementById('exportWhere');
+  if(where) where.textContent = narrow ? 'at the bottom of this step' : 'in the sidebar';
+}
+placeSaveBar();
+// On narrow screens Resources starts folded, so the steps are not pushed down the page.
+if(window.matchMedia('(max-width:900px)').matches) document.getElementById('resources').open = false;
+window.matchMedia('(max-width:900px)').addEventListener('change', placeSaveBar);
+// After Export is clicked in the sidebar, bring the progress log in step 3 into view.
+document.getElementById('generateBtn').addEventListener('click', () => {
+  setTimeout(() => { const log = document.getElementById('genLog'); if(log.style.display !== 'none') log.scrollIntoView({ behavior:'smooth', block:'center' }); }, 50);
+});
+
+// Sidebar step links: highlight the step currently on screen.
+(function trackCurrentStep(){
+  const links = [...document.querySelectorAll('.sb-nav a')];
+  function mark(){
+    let cur = 1;
+    for(const n of [1,2,3]){ const el = document.getElementById('step' + n); if(el && el.getBoundingClientRect().top < window.innerHeight * 0.4) cur = n; }
+    links.forEach(a => a.classList.toggle('current', a.dataset.step === String(cur)));
+  }
+  window.addEventListener('scroll', mark, { passive:true }); mark();
+})();
+updateSidebar();
+updateLoadedSummary();
+
+
+// "Resources" link in the ATEM section: open the Resources box in the sidebar and scroll to it.
 document.getElementById('toResources').addEventListener('click', e => {
   e.preventDefault();
   const r = document.getElementById('resources'); r.open = true; r.scrollIntoView({ behavior:'smooth', block:'start' });
@@ -3346,6 +3622,8 @@ function updateSetupUI(){
     pill.textContent = missing.length ? 'Setup needed: ' + missing.join(' + ') : '\u2713 Setup ready';
     pill.dataset.target = needOut ? 'where' : (needAtem ? 'atem' : '');
   }
+  updateCompactStep3(missing.length === 0);   // fold step 3 into one "Setup ready" row once nothing is missing
+  updateSidebar();
 }
 window.updateSetupUI = updateSetupUI;
 updateSetupUI();
@@ -3493,6 +3771,14 @@ const REVLOG = [
   "date": "2026-11-08",
   "title": "Brand look, macro layout, cheat sheet, checks",
   "items": [
+   "Verse references stay on one line: when a point is too long for one line, the whole reference, for example (vs. 13-29), moves to the next line instead of splitting.",
+   "New layout: a sidebar on the left stays in view while you scroll. It shows this week's three steps (click one to jump to it), the setup status, the Export button and Resources.",
+   "The banner across the top keeps the church name, L.A.M.P., the acronym and Psalm 119:105, with a larger Calvary logo. What's new, Feedback and Dark mode sit on its right.",
+   "Step 1 folds into one line once both AM and PM are loaded; click Change\u2026 to load a different PDF.",
+   "Step 2: the tips fold behind Tips for reviewing. In the review table the # column is gone (the Macro column names each slide), text boxes wrap so long points are no longer cut off, and the previews are larger.",
+   "Step 3: once setup is done it shows one Setup ready row (folder, date, Change folders\u2026) plus the ATEM package checkbox, instead of the full setup boxes.",
+   "Dark mode now uses softer, lighter grays instead of near-black teal. The banner and slide previews keep the church teal.",
+   "On a phone or a narrow window, the sidebar sits above the steps and Export moves to the bottom of step 3.",
    "Resources has a new User guide (PDF and Word): the full guide for directors and operators covering one-time setup, every week, service day and troubleshooting.",
    "New Check for updates button (Resources > App updates) that checks now and shows when LAMP last checked.",
    "Fixed: the Docs links (quick reference, macro matrix, speaker guide) opened another copy of LAMP instead of the PDF. Needs sw.js uploaded along with index.html.",
@@ -3896,6 +4182,9 @@ function showDonePanel(parentName, dateVal, saved){
         <li>Tick <b>only Media Pool and Macros</b>, then click Restore.</li>
         <li>Check the Macros window: this week’s buttons start at slot ${ATEM_MACRO_FIRST} with <b>Title</b>.</li></ol>` : '');
   el.style.display = 'block';
+  // Sidebar: step 3 now says when and where the files went
+  lastExport = { when: new Date(), where: parentName + ' / ' + dateVal };
+  updateSidebar();
 }
 
 // "Try a sample" button in the empty review panel: loads a short made-up outline through the normal parser.
