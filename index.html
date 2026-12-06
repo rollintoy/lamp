@@ -729,6 +729,7 @@
   .res-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px;}
   .res-card{display:flex; flex-direction:column; align-items:flex-start; gap:6px; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:12px 14px; font-size:13.5px;}
   .res-card span{color:var(--ink-soft); flex:1;}
+  .upd-result{font-size:13px; font-weight:600; min-height:1em;} .upd-result.ok{color:var(--success);} .upd-result.warn{color:var(--warn);} .upd-result.bad{color:var(--error);}
   .res-btns{display:flex; flex-wrap:wrap; gap:8px;}
   a.ghost.small{display:inline-block; text-decoration:none; font:inherit; font-size:13px; font-weight:600; padding:5px 12px; border:1px solid var(--accent-dark); border-radius:var(--radius); color:var(--accent-dark); background:transparent;}
   a.ghost.small:hover{background:var(--teal-pale);}
@@ -753,33 +754,37 @@
 /* Installable-app support: only when LAMP is served from a web address (not when opened as a plain file). */
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
-  /* Approve-before-update: on open (when online) look at the newest index.html WITHOUT using it. If its build number
-     differs from this one, show the bar. Only "Update now" saves the new copy and reloads. "Not now" keeps working as is. */
-  window.addEventListener('load', function(){
-    setTimeout(function(){
-      fetch('index.html', { cache:'no-store' }).then(function(r){ return r.ok ? r.text() : Promise.reject(); }).then(function(txt){
-        var m = txt.match(/const LAMP_BUILD = '(\d{4}-\d{2}-\d{2}\.\d+)'/);   // digits only, so this line can't match itself
-        if(!m || m[1] === LAMP_BUILD) return;
-        document.getElementById('updateMsg').textContent = 'A different LAMP build is available (' + m[1] + '; you are on ' + LAMP_BUILD + '). Avoid updating right before a service. What\u2019s changing:';
-        /* List what is changing: items in the new copy's rev log that this copy doesn't have yet. */
-        try{
-          var rm = txt.match(/const REVLOG = (\[[\s\S]*?\n\]);/);
-          if(rm){
-            var nw = JSON.parse(rm[1])[0].items, cur = REVLOG[0].items, fresh = nw.filter(function(i){ return cur.indexOf(i) < 0; });
-            var ul = document.getElementById('updateList');
-            if(fresh.length){ fresh.forEach(function(t){ var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); }); ul.style.display = ''; }
-          }
-        }catch(e){}
-        var bar = document.getElementById('updateBar'); bar.style.display = 'flex';
-        document.getElementById('updateLater').onclick = function(){ bar.style.display = 'none'; };
-        document.getElementById('updateNow').onclick = function(){
-          try{ localStorage.setItem('lamp-open-new', '1'); }catch(e){}   // after the reload, show What's new once
-          caches.open('lamp-shell-v1').then(function(c){ return c.put('./index.html', new Response(txt, { headers:{ 'Content-Type':'text/html' } })); })
-            .then(function(){ location.reload(); });
-        };
-      }).catch(function(){});   // offline or blocked: say nothing
-    }, 1500);
-  });
+  /* Approve-before-update: look at the newest index.html WITHOUT using it. If its build number differs from this one,
+     show the bar. Only "Update now" saves the new copy and reloads. "Not now" keeps working as is.
+     lampCheckForUpdate() runs automatically a moment after opening, and also from the "Check for updates" button
+     (Resources). Each successful look saves the time as "last checked" (localStorage, wrapped in try/catch). */
+  window.lampCheckForUpdate = function(){
+    return fetch('index.html', { cache:'no-store' }).then(function(r){ return r.ok ? r.text() : Promise.reject(); }).then(function(txt){
+      try{ localStorage.setItem('lamp-last-check', new Date().toISOString()); }catch(e){}
+      window.dispatchEvent(new Event('lamp-checked'));
+      var m = txt.match(/const LAMP_BUILD = '(\d{4}-\d{2}-\d{2}\.\d+)'/);   // digits only, so this line can't match itself
+      if(!m || m[1] === LAMP_BUILD) return { state:'current' };
+      document.getElementById('updateMsg').textContent = 'A different LAMP build is available (' + m[1] + '; you are on ' + LAMP_BUILD + '). Avoid updating right before a service. What\u2019s changing:';
+      /* List what is changing: items in the new copy's rev log that this copy doesn't have yet. */
+      var ul = document.getElementById('updateList'); ul.innerHTML = ''; ul.style.display = 'none';
+      try{
+        var rm = txt.match(/const REVLOG = (\[[\s\S]*?\n\]);/);
+        if(rm){
+          var nw = JSON.parse(rm[1])[0].items, cur = REVLOG[0].items, fresh = nw.filter(function(i){ return cur.indexOf(i) < 0; });
+          if(fresh.length){ fresh.forEach(function(t){ var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); }); ul.style.display = ''; }
+        }
+      }catch(e){}
+      var bar = document.getElementById('updateBar'); bar.style.display = 'flex';
+      document.getElementById('updateLater').onclick = function(){ bar.style.display = 'none'; };
+      document.getElementById('updateNow').onclick = function(){
+        try{ localStorage.setItem('lamp-open-new', '1'); }catch(e){}   // after the reload, show What's new once
+        caches.open('lamp-shell-v1').then(function(c){ return c.put('./index.html', new Response(txt, { headers:{ 'Content-Type':'text/html' } })); })
+          .then(function(){ location.reload(); });
+      };
+      return { state:'newer', build:m[1] };
+    }).catch(function(){ return { state:'offline' }; });   // offline or blocked: caller decides what to say
+  };
+  window.addEventListener('load', function(){ setTimeout(function(){ window.lampCheckForUpdate(); }, 1500); });
 }
 </script>
 </head>
@@ -814,11 +819,13 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
 
   <!-- Resources: handouts and checklists kept together at the top so the steps below stay uncluttered -->
   <details class="resources" id="resources" aria-label="Resources">
-    <summary class="res-h">Resources <span class="res-sub">guides, checklist, macro matrix</span></summary>
+    <summary class="res-h">Resources <span class="res-sub">user guide, speaker guide, checklist, updates</span></summary>
     <div class="res-grid">
+      <div class="res-card web-only"><b>User guide</b><span>The full guide for directors and operators: one-time setup, every week, service day, troubleshooting.</span><div class="res-btns"><a class="ghost small" href="Docs/LAMP-user-guide.pdf" target="_blank" rel="noopener">Open PDF</a><a class="ghost small" href="Docs/LAMP-user-guide.docx" download>Word version</a></div></div>
       <div class="res-card"><b>Guest speaker guide</b><span>One page showing how to format an outline, with examples. Send it to guest speakers.</span><div class="res-btns"><button type="button" class="ghost small" id="speakerGuideBtn">Print or save as PDF</button><a class="ghost small web-only" href="Docs/LAMP-speaker-guide.pdf" target="_blank" rel="noopener">Open ready-made PDF</a></div></div>
       <div class="res-card"><b>Rehearsal checklist</b><span>Test a Restore on a weeknight. Tick it on screen, save the results, or print it.</span><div class="res-btns"><button type="button" class="ghost small" id="rehearseBtn">Open checklist</button></div></div>
       <!-- The cards below link to files in the Docs folder of the GitHub site, so they only show when LAMP is opened from the web address (not as a plain file) -->
+      <div class="res-card web-only"><b>App updates</b><span id="updStatus">Build <span id="updBuild"></span>. Last checked: <span id="updLast">never</span>.</span><div class="res-btns"><button type="button" class="ghost small" id="updCheckBtn">Check for updates</button></div><div class="upd-result" id="updResult" aria-live="polite"></div></div>
       <div class="res-card web-only"><b>Quick reference</b><span>One page: the weekly steps from sermon PDF to ATEM.</span><div class="res-btns"><a class="ghost small" href="Docs/LAMP-quick-reference.pdf" target="_blank" rel="noopener">Open PDF</a><a class="ghost small" href="Docs/LAMP-quick-reference.docx" download>Word version</a></div></div>
       <div class="res-card web-only"><b>Service macro matrix</b><span>What each fixed ATEM macro (Reset, Songs, Video, Message, Prayer, Clear) sets.</span><div class="res-btns"><a class="ghost small" href="Docs/LAMP-macro-matrix.pdf" target="_blank" rel="noopener">Open PDF</a></div></div>
     </div>
@@ -2912,7 +2919,7 @@ function filenameFor(slide){
    LAMP SETTINGS  (the only place switcher facts live: change them here, nowhere else)
    Everything below is used by the macro writer; nothing is hard-coded elsewhere.
    ---------------------------------------------------------------------------- */
-const LAMP_BUILD = '2026-11-29.21';          // shown beside the version badge so you can tell which copy is deployed
+const LAMP_BUILD = '2026-12-06.1';          // shown beside the version badge so you can tell which copy is deployed
 const LAMP_CONFIG = {
   // Names ATEM uses for inputs inside macros (verified against a recorded export).
   // Camera N = the input's number on the switcher (Computer 1 is input 1).
@@ -3486,6 +3493,8 @@ const REVLOG = [
   "date": "2026-11-08",
   "title": "Brand look, macro layout, cheat sheet, checks",
   "items": [
+   "Resources has a new User guide (PDF and Word): the full guide for directors and operators covering one-time setup, every week, service day and troubleshooting.",
+   "New Check for updates button (Resources > App updates) that checks now and shows when LAMP last checked.",
    "Fixed: the Docs links (quick reference, macro matrix, speaker guide) opened another copy of LAMP instead of the PDF. Needs sw.js uploaded along with index.html.",
    "Setup status colors: amber when setup is needed, red if an Export was stopped by missing setup, green when done. A status pill in the top banner shows it at a glance and jumps to what is missing. The Try a sample button moved up into step 1.",
    "ATEM section wording: \"restore\" stays lowercase in sentences (only the File > Restore menu name is capitalized), and \"Resources\" in the rehearsal sentence is now a link that opens the Resources box at the top.",
@@ -3895,6 +3904,30 @@ function loadSampleOutline(){
     'AM: "Sample Sermon Title" (John 3:1-17)\n\nI. God Loves the World (1-8)\nA. He sent His Son\nB. He gave without limit\nII. Believing Brings Life (9-15)\nIII. Light Has Come (16-17)\n';
   document.getElementById('parseBtn').click();
 }
+
+
+// "Check for updates" (Resources): looks now, says what it found, and shows the Update available bar if there is a newer build.
+(function(){
+  function fmt(iso){
+    try{ const d = new Date(iso); return d.toLocaleDateString(undefined, { month:'short', day:'numeric', year:'numeric' }) + ', ' + d.toLocaleTimeString(undefined, { hour:'numeric', minute:'2-digit' }); }catch(e){ return 'never'; }
+  }
+  function paint(){
+    document.getElementById('updBuild').textContent = LAMP_BUILD;
+    let iso = null; try{ iso = localStorage.getItem('lamp-last-check'); }catch(e){}
+    document.getElementById('updLast').textContent = iso ? fmt(iso) : 'never';
+  }
+  const btn = document.getElementById('updCheckBtn'), msg = document.getElementById('updResult');
+  btn.addEventListener('click', async () => {
+    btn.disabled = true; msg.className = 'upd-result'; msg.textContent = 'Checking\u2026';
+    const r = await window.lampCheckForUpdate();
+    btn.disabled = false;
+    if(r.state === 'current'){ msg.className = 'upd-result ok'; msg.textContent = '\u2713 You are on the latest build.'; }
+    else if(r.state === 'newer'){ msg.className = 'upd-result warn'; msg.textContent = 'A newer build (' + r.build + ') is available. See the bar at the bottom of the page.'; }
+    else { msg.className = 'upd-result bad'; msg.textContent = 'Could not check. Are you online?'; }
+  });
+  window.addEventListener('lamp-checked', paint);
+  paint();
+})();
 
 document.getElementById('sampleBtn').addEventListener('click', loadSampleOutline);
 // Draw the empty-state review panel once at startup.

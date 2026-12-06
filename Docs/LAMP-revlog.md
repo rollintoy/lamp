@@ -3,8 +3,9 @@
 Newest first. Source of truth: `revlog.py` in the build folder; the same text appears in the app (click the version badge).
 
 ## LAMP v7 - Brand look, macro layout, cheat sheet, checks
-*2026-11-08 (updated 2026-11-29, build 2026-11-29.20)*
+*2026-11-08 (updated 2026-12-06, build 2026-12-06.1)*
 
+- Fixed: the Resources links (quick reference, macro matrix, speaker guide) opened another copy of LAMP instead of the PDF. The cause was in sw.js (the offline helper), so upload sw.js along with index.html for this build.
 - Setup status colors: amber when setup is needed, red if an Export was stopped by missing setup, green when done (Where to save and the ATEM section). A status pill in the top banner shows it at a glance ("Setup needed: output folder + ATEM export" or "Setup ready") and jumps to what is missing when clicked.
 - The "Try a sample outline" button moved up into step 1.
 - ATEM section wording: "restore" stays lowercase in sentences (only the File > Restore menu name is capitalized), and "Resources" in the rehearsal sentence is now a link that opens the Resources box at the top.
