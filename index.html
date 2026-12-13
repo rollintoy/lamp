@@ -768,6 +768,22 @@
   .sidebar .res-card .ghost.small, .sidebar .res-card a.ghost.small{color:#DCEBEC; border-color:rgba(220,235,236,.45); font-size:12px; padding:3px 9px; background:transparent;}
   .sidebar .res-card .ghost.small:hover{background:rgba(57,175,180,.25);}
   body.is-web .sidebar .res-card.web-only{display:flex !important;}
+  /* Slide timing card (sidebar): grayed-out numbers until "Use recommended timing" is unticked */
+  .sb-timing{background:var(--sidebar-card); border-radius:8px; padding:10px 12px; color:#DCEBEC; font-size:13px;}
+  .sb-timing summary{cursor:pointer; margin:0;}
+  .sb-timing[open] summary{margin-bottom:8px;}
+  .tm-badge{font-family:var(--ui, inherit); font-size:11px; letter-spacing:.04em; text-transform:uppercase; padding:1px 7px; border-radius:10px;
+    background:rgba(57,175,180,.25); color:#DCEBEC; vertical-align:2px; margin-left:4px;}
+  .tm-badge.custom{background:#B7791F; color:#fff;}
+  .tm-lock{display:flex; gap:6px; align-items:center; cursor:pointer; color:#fff;}
+  .tm-help{margin:6px 0 8px; font-size:12px; line-height:1.35; color:#A9CBCD;}
+  .tm-grid{display:grid; grid-template-columns:1fr 64px; gap:5px 8px; align-items:center;}
+  .tm-grid label{font-size:12.5px;}
+  .tm-grid input{width:64px; box-sizing:border-box; padding:3px 5px; font-size:13px; border-radius:3px; border:1px solid rgba(220,235,236,.45);
+    background:#fff; color:#1d2327;}
+  .tm-grid input:disabled{background:rgba(255,255,255,.12); color:#A9CBCD; border-color:transparent; cursor:not-allowed;}
+  .tm-grid.locked label{color:#A9CBCD;}
+  .sb-timing #tmReset{margin-top:10px; color:#DCEBEC; border-color:rgba(220,235,236,.45); background:transparent; font-size:12px; padding:3px 9px;}
   /* the rail's color runs the full height of the page, even below the sticky sidebar */
   @media (min-width:901px){ .app-shell{background:linear-gradient(to right, var(--sidebar) 280px, transparent 280px);} }
   .sidebar #updStatus span{color:inherit;}
@@ -892,6 +908,15 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
       <button type="button" class="status-pill needed" id="setupPill" title="Click to go to the setup items">Setup: checking&hellip;</button>
       <div class="sb-where" id="sbWhere"></div>
     </div>
+    <!-- Slide timing: how LAMP suggests each slide's on-air time. Locked to the recommended numbers
+         (fields grayed out) until someone deliberately unticks the box. Wired up in initTimingCard(). -->
+    <details class="sb-timing" id="timingCard">
+      <summary class="res-h">Slide timing <span class="tm-badge" id="tmBadge">Recommended</span></summary>
+      <label class="tm-lock"><input type="checkbox" id="tmUseRec" checked> Use recommended timing</label>
+      <p class="tm-help" id="tmHelp"></p>
+      <div class="tm-grid" id="tmGrid"></div>
+      <button type="button" class="ghost small" id="tmReset" hidden>Back to recommended</button>
+    </details>
     <!-- Resources: handouts, checklists and app updates, listed in the sidebar (open by default; click the heading to fold it) -->
     <details class="resources" id="resources" aria-label="Resources" open>
       <summary class="res-h">Resources <span class="res-sub">user guide, speaker guide, checklist, updates</span></summary>
@@ -987,7 +1012,7 @@ B. Because of the Message (3:15-4:2)
         <li>Fix any text directly in its box.</li>
         <li>If a point is at the wrong level, change its <b>Type</b> (Major / Sub / Third).</li>
         <li>To force a line break, type <code>|</code> in the text.</li>
-        <li><b>On air</b> is how long the lower third stays up. LAMP suggests a time from the text length; type your own to change it.</li>
+        <li><b>On air</b> is how long the lower third stays up. LAMP suggests a time from the word count, with extra time when the point has a verse reference, so people can write it down. Type your own to change one slide.</li>
         <li>Click a preview to enlarge it.</li>
         <li>An edited row shows <b>reset to parsed text</b> to undo the edit.</li>
       </ul>
@@ -1797,7 +1822,7 @@ function renderReviewPanel(){
         <th style="width:84px;">Macro</th>
         <th style="width:80px;">Type</th>
         <th>Text</th>
-        <th style="width:84px;" title="How long the lower third stays on screen. Suggested from the text length; type a number to override.">On air (s)</th>
+        <th style="width:84px;" title="How long the lower third stays on screen. Suggested from the word count (plus extra for a verse reference; see Slide timing in the sidebar); type a number to override.">On air (s)</th>
         <th style="width:316px;">Preview</th>
         <th style="width:30px;"></th>
       </tr></thead>`;
@@ -1898,6 +1923,7 @@ function renderReviewPanel(){
       // when the text changes, an automatic hold follows it
       tdText.querySelectorAll('textarea').forEach(i => i.addEventListener('input', () => { if(!(slide.holdSec > 0)) syncHold(); }));
       syncHold();
+      holdIn._syncHold = syncHold;   // lets the Slide timing card refresh this row without rebuilding the table
       tdHold.appendChild(holdIn); tdHold.appendChild(holdNote);
       tr.appendChild(tdHold);
 
@@ -3067,7 +3093,7 @@ function filenameFor(slide){
    LAMP SETTINGS  (the only place switcher facts live: change them here, nowhere else)
    Everything below is used by the macro writer; nothing is hard-coded elsewhere.
    ---------------------------------------------------------------------------- */
-const LAMP_BUILD = '2026-12-13.1';          // shown beside the version badge so you can tell which copy is deployed
+const LAMP_BUILD = '2026-12-13.2';          // shown beside the version badge so you can tell which copy is deployed
 const LAMP_CONFIG = {
   // Names ATEM uses for inputs inside macros (verified against a recorded export).
   // Camera N = the input's number on the switcher (Computer 1 is input 1).
@@ -3078,10 +3104,17 @@ const LAMP_CONFIG = {
   mediaPlayerForDsk2: 1,                 // media player that feeds DSK 2 (0-based)
   prayerStill: 28,                       // prayer graphic's still INDEX (0-based, as in the XML). ATEM's Media Pool counts from 1, so this is slot 29 on screen.
   holdFrames: 600,                       // default lower-third on-air time: 600 frames = 20.02 s at 1080i59.94
-  // Suggested on-air time per slide, from its length: seconds = base + perWord x words, kept between min and max.
-  // (Reading a short line takes a few seconds; the base covers the fade in/out and the speaker lingering on the point.)
-  // Example: 5 words = 14 s, 10 words = 18 s, 15 words = 22 s, 25+ words = 30 s. A person can override any row.
-  hold: { title:20, base:10, perWord:0.8, min:12, max:30, fps:30 },   // fps: ATEM macro frames per second at 1080i59.94 (about 30)
+  // RECOMMENDED on-air time per slide (changed in the next build after 2026-12-13.1):
+  //   seconds = base + perWord x words (+ refBonus if the point ends with a verse reference), kept between min and max.
+  // Why these numbers: people in the congregation WRITE the point down, not just read it, so each word gets
+  // 1.5 s, and a reference ("(Romans 8:28)") gets 3 s more to copy. The old fixed 20 s hold felt too long for
+  // short points, so short points now come off sooner and nothing stays up longer than 25 s.
+  // The words of the reference itself are not counted (the bonus covers them).
+  // Examples: 4 words = 12 s, 6 words = 15 s, 6 words + reference = 18 s, 10 words = 21 s, 13+ words = 25 s.
+  // Titles always get the title time. A person can override any row in the "On air (s)" column, and can
+  // switch off "Use recommended timing" in the sidebar's Slide timing card to change these numbers for
+  // this computer (see timingSettings()). The numbers here are what "recommended" means.
+  hold: { title:20, base:6, perWord:1.5, refBonus:3, min:12, max:25, fps:30 },   // fps: ATEM macro frames per second at 1080i59.94 (about 30)
   stillLimit: 28,                        // LAMP may only write stills 0..27 (28+ are carried from the baseline)
   macroFirst: 10,                        // macros 0..9 are fixed macros; this week's Title/points start here
   macroPage1End: 19                      // last macro slot on page 1 of the Macros window
@@ -3464,16 +3497,61 @@ const LAMP_STANDARD_SETUP = {
 const ATEM_ON_SCREEN_FRAMES = LAMP_CONFIG.holdFrames;
 
 // ---- Hold (on-air) time per slide ----
-// Number of words in a slide's text, ignoring the leading "I." / "A." label and the manual "|" line-break marker.
+// A verse reference at the very end of a point: a trailing "( ... )" group with a digit in it,
+// e.g. "(vs. 13-29)" or "(Romans 8:28)". Same rule the line wrapper uses (wrapTokens), so an aside
+// like "(and why)" in a point is not a reference.
+const HOLD_REF_RE = /\([^()]*\d[^()]*\)\s*$/;
+function holdHasRef(slide){
+  return HOLD_REF_RE.test(String(slide.fullText || '').replace(/\|/g, ' '));
+}
+// Number of words in a slide's text, ignoring the leading "I." / "A." label, the manual "|" line-break
+// marker and the trailing verse reference (the reference bonus covers that).
 function holdWordCount(slide){
-  const t = String(slide.fullText || '').replace(/\|/g, ' ').replace(/^\s*\S+\.\s+/, '');
+  const t = String(slide.fullText || '').replace(/\|/g, ' ').replace(HOLD_REF_RE, '').replace(/^\s*\S+\.\s+/, '');
   return t.split(/\s+/).filter(Boolean).length;
+}
+
+// ---- Slide timing settings (sidebar "Slide timing" card) ----
+// By default LAMP uses the recommended numbers in LAMP_CONFIG.hold and the card's fields are grayed out.
+// Only when someone deliberately unticks "Use recommended timing" can they type their own numbers.
+// The choice and the numbers are remembered in this browser (localStorage key 'lamp-timing'), because
+// the Media Switcher Mac is the one place LAMP runs; "Back to recommended" clears them.
+// LAMP_CONFIG itself is never changed, and switcher facts stay in code (no settings screen).
+const TIMING_FIELDS = [   // key, label, unit, allowed range, step
+  { k:'perWord',  label:'Seconds per word',   min:0.5, max:4,  step:0.1 },
+  { k:'base',     label:'Base seconds',       min:0,   max:20, step:1 },
+  { k:'refBonus', label:'Extra for a reference', min:0, max:10, step:1 },
+  { k:'min',      label:'Shortest',           min:5,   max:30, step:1 },
+  { k:'max',      label:'Longest',            min:10,  max:60, step:1 },
+  { k:'title',    label:'Title slide',        min:5,   max:60, step:1 }
+];
+// Reads the saved choice: { custom:true, v:{...numbers} } or null for recommended.
+function loadTimingPref(){
+  try{
+    const r = JSON.parse(localStorage.getItem('lamp-timing') || 'null');
+    if(r && r.custom && r.v && typeof r.v === 'object') return r;
+  }catch(e){}
+  return null;
+}
+// The numbers LAMP uses right now: recommended, or the saved custom numbers (each one checked
+// against its allowed range; anything missing or out of range falls back to the recommended value).
+function timingSettings(){
+  const H = LAMP_CONFIG.hold, pref = loadTimingPref();
+  const out = { title:H.title, base:H.base, perWord:H.perWord, refBonus:H.refBonus, min:H.min, max:H.max, custom:false };
+  if(!pref) return out;
+  out.custom = true;
+  for(const f of TIMING_FIELDS){
+    const n = Number(pref.v[f.k]);
+    if(Number.isFinite(n) && n >= f.min && n <= f.max) out[f.k] = n;
+  }
+  if(out.max < out.min) out.max = out.min;   // never let "longest" be shorter than "shortest"
+  return out;
 }
 // What LAMP suggests for this slide (whole seconds)
 function suggestHoldSec(slide){
-  const H = LAMP_CONFIG.hold;
-  if(slide.kind === 'title') return H.title;
-  const sec = H.base + H.perWord * holdWordCount(slide);
+  const H = timingSettings();
+  if(slide.kind === 'title') return Math.round(H.title);
+  const sec = H.base + H.perWord * holdWordCount(slide) + (holdHasRef(slide) ? H.refBonus : 0);
   return Math.round(Math.min(H.max, Math.max(H.min, sec)));
 }
 // What will actually be used: the person's override if they typed one, otherwise the suggestion
@@ -3953,6 +4031,66 @@ placeSaveBar();
 // On narrow screens Resources starts folded, so the steps are not pushed down the page.
 if(window.matchMedia('(max-width:900px)').matches) document.getElementById('resources').open = false;
 window.matchMedia('(max-width:900px)').addEventListener('change', placeSaveBar);
+
+// ---- Slide timing card (sidebar) ----
+// Shows the numbers behind each slide's suggested on-air time. Ticked "Use recommended timing" (the default):
+// fields show LAMP_CONFIG.hold and are disabled. Unticked: fields unlock, and every change is saved to
+// localStorage ('lamp-timing') and applied to the review table straight away. "Back to recommended" (or
+// ticking the box again) deletes the custom numbers. Per-slide overrides typed in the table are never touched.
+function initTimingCard(){
+  const card = document.getElementById('timingCard'), grid = document.getElementById('tmGrid');
+  const box = document.getElementById('tmUseRec'), badge = document.getElementById('tmBadge');
+  const help = document.getElementById('tmHelp'), reset = document.getElementById('tmReset');
+  const inputs = {};
+  for(const f of TIMING_FIELDS){              // one label + number box per setting
+    const id = 'tm_' + f.k;
+    const lab = document.createElement('label'); lab.htmlFor = id; lab.textContent = f.label + ' (s)';
+    const inp = document.createElement('input');
+    inp.type = 'number'; inp.id = id; inp.min = f.min; inp.max = f.max; inp.step = f.step;
+    inp.title = 'Allowed: ' + f.min + ' to ' + f.max;
+    inp.addEventListener('change', saveCustom);
+    grid.append(lab, inp); inputs[f.k] = inp;
+  }
+  // Re-sync every automatic "On air (s)" box in the review table (rows with a typed override keep it).
+  function refreshTable(){ document.querySelectorAll('.hold-field').forEach(i => { if(i._syncHold) i._syncHold(); }); }
+  // Paint the card from the current settings.
+  function paint(){
+    const T = timingSettings();
+    box.checked = !T.custom;
+    for(const f of TIMING_FIELDS){ inputs[f.k].value = T[f.k]; inputs[f.k].disabled = !T.custom; }
+    grid.classList.toggle('locked', !T.custom);
+    badge.textContent = T.custom ? 'Custom' : 'Recommended';
+    badge.classList.toggle('custom', T.custom);
+    reset.hidden = !T.custom;
+    help.textContent = T.custom
+      ? 'Custom numbers for this computer. Each slide gets base + seconds per word, plus extra for a verse reference, kept between shortest and longest.'
+      : 'Each point gets ' + T.base + ' s + ' + T.perWord + ' s per word, plus ' + T.refBonus + ' s for a verse reference, kept between ' + T.min + ' and ' + T.max + ' s, so people have time to write it down. Untick to change.';
+  }
+  // Store the typed numbers (out-of-range ones are corrected to the nearest allowed value).
+  function saveCustom(){
+    const v = {};
+    for(const f of TIMING_FIELDS){
+      let n = Number(inputs[f.k].value);
+      if(!Number.isFinite(n)) n = LAMP_CONFIG.hold[f.k];
+      v[f.k] = Math.min(f.max, Math.max(f.min, n));
+    }
+    try{ localStorage.setItem('lamp-timing', JSON.stringify({ custom:true, v })); }catch(e){}
+    paint(); refreshTable();
+  }
+  function useRecommended(){
+    try{ localStorage.removeItem('lamp-timing'); }catch(e){}
+    paint(); refreshTable();
+  }
+  box.addEventListener('change', () => {
+    if(box.checked){ useRecommended(); return; }
+    saveCustom();          // starts from the recommended numbers, now editable
+    inputs.perWord.focus();
+  });
+  reset.addEventListener('click', useRecommended);
+  paint();
+  if(timingSettings().custom) card.open = true;   // never hide custom timing: open the card so it is seen
+}
+initTimingCard();
 // After Export is clicked in the sidebar, bring the progress log in step 3 into view.
 document.getElementById('generateBtn').addEventListener('click', () => {
   setTimeout(() => { const log = document.getElementById('genLog'); if(log.style.display !== 'none') log.scrollIntoView({ behavior:'smooth', block:'center' }); }, 50);
@@ -4154,6 +4292,8 @@ const REVLOG = [
   "date": "2026-11-08",
   "title": "Brand look, macro layout, cheat sheet, checks",
   "items": [
+   "Longer on-air times so people can write the point down: each point now gets 6 s + 1.5 s per word, plus 3 s when it ends with a verse reference, kept between 12 and 25 s (was 10 s + 0.8 s per word, 12 to 30 s). Titles stay at 20 s. Short points come off sooner than the old fixed 20 s; nothing stays up longer than 25 s. Typing a number in the On air (s) column still overrides one slide.",
+   "New Slide timing card in the sidebar shows the numbers behind the suggested on-air times. \"Use recommended timing\" is ticked and the numbers are grayed out; untick it only if you deliberately want your own numbers. Custom numbers are remembered on that computer, the card shows an amber Custom tag and stays open while they are on, and Back to recommended clears them. LAMP-info.txt notes which timing was used.",
    "One restore now resets the switcher too: LAMP's ATEM file includes the standard Sunday switcher settings (keyers, DSKs, aux outputs, inputs, audio, transitions, media players and cameras) along with this week's stills and macros. In File > Restore leave every section ticked. There is no separate standard file to import first, so Wednesday-night changes can no longer break Sunday's macros. Restore before the service, not during it (it also sets Program and Preview), and don't restore the old standard file after LAMP's, because it replaces this week's macros and stills.",
    "Verse references stay on one line: when a point is too long for one line, the whole reference, for example (vs. 13-29), moves to the next line instead of splitting.",
    "New layout: a sidebar on the left stays in view while you scroll. It shows this week's three steps (click one to jump to it), the setup status, the Export button and Resources.",
@@ -4361,6 +4501,8 @@ function lampInfoText(service, dateVal, slides, base){
   L.push('Service: ' + service + '   Folder date: ' + dateVal);
   if(title) L.push('Sermon: "' + title.titleText + '" (' + title.refText + ')');
   L.push('Slides: ' + slides.length + '   Macro slots: ' + ATEM_MACRO_FIRST + '-' + (ATEM_MACRO_FIRST + slides.length - 1));
+  { const T = timingSettings();   // which timing rule produced the automatic times
+    L.push('Slide timing: ' + (T.custom ? 'CUSTOM' : 'recommended') + ' (' + T.base + ' s + ' + T.perWord + ' s/word, +' + T.refBonus + ' s with a reference, ' + T.min + '-' + T.max + ' s; titles ' + T.title + ' s)'); }
   L.push('On-air seconds by slide: ' + slides.map(s => s.counter + '=' + effectiveHoldSec(s) + (s.holdSec > 0 ? '*' : '')).join(', ') + '   (* = set by hand)');
   if(base){
     L.push('ATEM baseline export: ' + (base.fileName || '?'));
