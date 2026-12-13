@@ -1062,7 +1062,7 @@ B. Because of the Message (3:15-4:2)
         </ol>
         <button type="button" class="atem-setup-btn" id="atemSetupGo">Choose the ATEM export folder&hellip;</button>
       </div>
-      <div class="save-hint" style="margin-left:26px;">Made automatically each time you export. Then restore it in ATEM Software Control (File &rarr; Restore).</div>
+      <div class="save-hint" style="margin-left:26px;">Made automatically each time you export. Then restore it in ATEM Software Control (File &rarr; Restore) with every section ticked: it also resets the switcher to the standard Sunday settings, so no separate standard import is needed.</div>
       <div class="save-hint" style="margin-left:26px; margin-top:8px;">After a restore on a weeknight, run through the rehearsal checklist in <a href="#resources" id="toResources">Resources</a>.</div>
       <!-- Shown only after setup is done, collapsed: a way to change the baseline later (rarely needed) -->
       <details class="setup" id="atemSetup">
@@ -3033,8 +3033,11 @@ function filenameFor(slide){
    Next to each service's PNGs, LAMP can write an "ATEM" folder holding
        LAMP <date> <AM|PM>.xml      <- load with File > Restore in ATEM Software Control
        ATEM Media Pool/...png       <- the stills (and carried-over files) the XML points at
-   The XML has the same three sections ATEM writes when you export with only
-   "Media Pool" and "Macros" ticked: MediaPool, MacroPool, MacroControl.
+   The XML is a FULL switcher profile: this week's MediaPool, MacroPool and
+   MacroControl, plus every other section copied from LAMP_STANDARD_SETUP (the
+   standard Sunday settings: M/E, keyers, DSKs, aux, inputs, audio, media
+   players, cameras...). One File > Restore with everything ticked therefore
+   resets the switcher to the standard AND loads this week's stills and macros.
 
    WHAT LAMP OWNS AND WHAT IT LEAVES ALONE (all taken from the BASELINE export
    the director chooses: the folder from your last ATEM export):
@@ -3064,7 +3067,7 @@ function filenameFor(slide){
    LAMP SETTINGS  (the only place switcher facts live: change them here, nowhere else)
    Everything below is used by the macro writer; nothing is hard-coded elsewhere.
    ---------------------------------------------------------------------------- */
-const LAMP_BUILD = '2026-12-06.3';          // shown beside the version badge so you can tell which copy is deployed
+const LAMP_BUILD = '2026-12-13.1';          // shown beside the version badge so you can tell which copy is deployed
 const LAMP_CONFIG = {
   // Names ATEM uses for inputs inside macros (verified against a recorded export).
   // Camera N = the input's number on the switcher (Computer 1 is input 1).
@@ -3088,6 +3091,376 @@ const ATEM_MACRO_FIRST = LAMP_CONFIG.macroFirst;
 const ATEM_MACRO_PAGE1_END = LAMP_CONFIG.macroPage1End;
 const ATEM_DSK_INDEX = LAMP_CONFIG.dsk.lowerThirds;
 const ATEM_MEDIA_PLAYER = LAMP_CONFIG.mediaPlayerForDsk2;
+
+/* ----------------------------------------------------------------------------
+   LAMP_STANDARD_SETUP — the church's "Standard Sunday Setup" switcher settings
+   ----------------------------------------------------------------------------
+   WHY: on Wednesday nights many switcher settings get changed (keyers, aux,
+   audio, transitions...). LAMP's macros assume the standard Sunday settings,
+   so if nobody resets the switcher, the macros misbehave on Sunday.
+   FIX: every ATEM XML LAMP writes carries these settings too, so ONE File >
+   Restore puts the switcher back to the standard AND loads this week's stills
+   and macros. No second import, and the order can't be got wrong.
+
+   WHAT IS HERE: every section of "Standard Sunday Setup 2026-02-08 09-30-34.xml"
+   EXCEPT MediaPool, MacroPool and MacroControl (LAMP writes those itself).
+     before  = MixEffectBlocks ... MediaPlayers  (written before MediaPool)
+     after   = CameraControl                     (written between MediaPool and MacroPool)
+   That keeps the same section order ATEM Software Control uses when it saves.
+
+   TO CHANGE THE STANDARD: set the switcher up the standard way, File > Save As
+   with everything ticked, and replace the two blocks below with that file's
+   sections (same split). The text is pasted exactly as ATEM wrote it.
+   ---------------------------------------------------------------------------- */
+const LAMP_STANDARD_SETUP = {
+  source: 'Standard Sunday Setup 2026-02-08 09-30-34.xml',   // file the settings were copied from (shown in LAMP-info.txt)
+  product: 'ATEM 1 M/E Production Studio 4K',            // switcher model the settings belong to
+  before: `
+    <MixEffectBlocks>
+        <MixEffectBlock index="0">
+            <Program input="5"/>
+            <Preview input="4"/>
+            <NextTransition selection="Background" nextSelection="Background"/>
+            <TransitionStyle style="Mix" nextStyle="Mix" previewTransition="False" transitionPosition="0">
+                <MixParameters rate="30"/>
+                <DipParameters rate="30" input="2001"/>
+                <WipeParameters rate="30" pattern="DiamondIris" symmetry="50" xPosition="0.5" yPosition="0.5" reverseDirection="False" flipFlip="False" borderInput="2001" borderWidth="0" borderSoftness="0"/>
+                <StingerParameters source="MediaPlayer1" preMultipliedKey="True" clip="50" gain="70" invert="False" clipDuration="73" triggerPoint="34" mixRate="5" preroll="2"/>
+                <DVEParameters rate="30" logoRate="30" reverseDirection="False" flipFlop="False" effect="PushRight" fillSource="3010" keySource="3011" enableKey="True" preMultipliedKey="True" clip="50" gain="70" invertKey="False"/>
+            </TransitionStyle>
+            <Keys>
+                <Key index="0" type="Luma" inputCut="1" inputFill="1" onAir="False" masked="False" maskTop="9" maskBottom="-9" maskLeft="-16" maskRight="16">
+                    <LumaParameters preMultiplied="False" clip="87.3" gain="72.2" inverse="False"/>
+                    <ChromaParameters hue="120" gain="100" ySuppress="90" lift="0" narrow="False"/>
+                    <PatternParameters style="DiamondIris" inverse="False" size="50" symmetry="50" softness="0" xPosition="0.5" yPosition="0.5"/>
+                    <DVEParameters maskEnabled="False" maskTop="0" maskBottom="0" maskLeft="0" maskRight="0" shadowEnabled="False" lightSourceDirection="36" lightSourceAltitude="25" borderEnabled="True" borderStyle="None" borderBevelHue="0" borderBevelSaturation="0" borderBevelLuma="100" borderWidthOut="0.5" borderWidthIn="0.5" borderSoftnessOut="0" borderSoftnessIn="0" borderBevelOpacity="100" borderBevelPosition="0.5" borderBevelSoftness="0"/>
+                    <FlyParameters enabled="False" xPosition="0" yPosition="-6" xSize="0.54" ySize="0.54" rotation="0" rate="30">
+                        <KeyFrameA xSize="0.38" ySize="0.38" xPosition="8.8" yPosition="-4.51" rotation="0" borderWidthOut="0" borderWidthIn="0" borderSoftnessOut="0" borderSoftnessIn="0" borderBevelSoftness="0" borderBevelPosition="0.5" borderOpacity="100" borderHue="0" borderSaturation="0" borderLuma="100" borderLightSourceDirection="36" borderLightSourceAltitude="25" maskTop="0" maskBottom="0" maskLeft="0" maskRight="0"/>
+                        <KeyFrameB xSize="0.38" ySize="0.38" xPosition="8.8" yPosition="-4.51" rotation="0" borderWidthOut="0" borderWidthIn="0" borderSoftnessOut="0" borderSoftnessIn="0" borderBevelSoftness="0" borderBevelPosition="0.5" borderOpacity="100" borderHue="0" borderSaturation="0" borderLuma="100" borderLightSourceDirection="36" borderLightSourceAltitude="25" maskTop="0" maskBottom="0" maskLeft="0" maskRight="0"/>
+                    </FlyParameters>
+                </Key>
+                <Key index="1" type="Luma" inputCut="5" inputFill="5" onAir="False" masked="True" maskTop="9" maskBottom="-9" maskLeft="-15.87" maskRight="16">
+                    <LumaParameters preMultiplied="False" clip="0" gain="44.3" inverse="False"/>
+                    <ChromaParameters hue="120" gain="100" ySuppress="90" lift="0" narrow="False"/>
+                    <PatternParameters style="DiamondIris" inverse="False" size="50" symmetry="50" softness="0" xPosition="0.5" yPosition="0.5"/>
+                    <DVEParameters maskEnabled="False" maskTop="0" maskBottom="0" maskLeft="0" maskRight="0" shadowEnabled="False" lightSourceDirection="36" lightSourceAltitude="25" borderEnabled="True" borderStyle="None" borderBevelHue="0" borderBevelSaturation="0" borderBevelLuma="100" borderWidthOut="0.5" borderWidthIn="0.5" borderSoftnessOut="0" borderSoftnessIn="0" borderBevelOpacity="100" borderBevelPosition="0.5" borderBevelSoftness="0"/>
+                    <FlyParameters enabled="True" xPosition="-12" yPosition="-7" xSize="0.26" ySize="0.26" rotation="0" rate="30"/>
+                </Key>
+                <Key index="2" type="Luma" inputCut="5" inputFill="5" onAir="False" masked="True" maskTop="9" maskBottom="-9" maskLeft="-16" maskRight="16">
+                    <LumaParameters preMultiplied="False" clip="0" gain="100" inverse="False"/>
+                    <ChromaParameters hue="120" gain="100" ySuppress="100" lift="0" narrow="False"/>
+                    <PatternParameters style="TopRightDiagonal" inverse="False" size="53.8" symmetry="42.4" softness="0" xPosition="0.5" yPosition="0.5"/>
+                    <DVEParameters maskEnabled="False" maskTop="0" maskBottom="0" maskLeft="0" maskRight="0" shadowEnabled="True" lightSourceDirection="63.4" lightSourceAltitude="25" borderEnabled="True" borderStyle="None" borderBevelHue="0" borderBevelSaturation="0" borderBevelLuma="100" borderWidthOut="2.43" borderWidthIn="0" borderSoftnessOut="0" borderSoftnessIn="0" borderBevelOpacity="100" borderBevelPosition="0.41" borderBevelSoftness="0"/>
+                    <FlyParameters enabled="False" xPosition="11.27" yPosition="-6.5" xSize="0.25" ySize="0.25" rotation="0" rate="30"/>
+                </Key>
+                <Key index="3" type="Luma" inputCut="3011" inputFill="1" onAir="False" masked="False" maskTop="9" maskBottom="-9" maskLeft="-6.72" maskRight="6.75">
+                    <LumaParameters preMultiplied="False" clip="0" gain="100" inverse="False"/>
+                    <ChromaParameters hue="120" gain="100" ySuppress="90" lift="0" narrow="False"/>
+                    <PatternParameters style="DiamondIris" inverse="False" size="50" symmetry="50" softness="0" xPosition="0.5" yPosition="0.5"/>
+                    <DVEParameters maskEnabled="False" maskTop="0" maskBottom="0" maskLeft="0" maskRight="0" shadowEnabled="False" lightSourceDirection="36" lightSourceAltitude="25" borderEnabled="True" borderStyle="None" borderBevelHue="0" borderBevelSaturation="0" borderBevelLuma="100" borderWidthOut="0" borderWidthIn="0" borderSoftnessOut="0" borderSoftnessIn="0" borderBevelOpacity="100" borderBevelPosition="0.5" borderBevelSoftness="0"/>
+                    <FlyParameters enabled="False" xPosition="8.4" yPosition="4.8" xSize="0.47" ySize="0.47" rotation="0" rate="30">
+                        <KeyFrameA xSize="0.39" ySize="0.39" xPosition="-9.43" yPosition="-5" rotation="0" borderWidthOut="0" borderWidthIn="0" borderSoftnessOut="0" borderSoftnessIn="0" borderBevelSoftness="0" borderBevelPosition="0.5" borderOpacity="100" borderHue="0" borderSaturation="0" borderLuma="100" borderLightSourceDirection="36" borderLightSourceAltitude="25" maskTop="0" maskBottom="0" maskLeft="0" maskRight="0"/>
+                        <KeyFrameB xSize="0.39" ySize="0.39" xPosition="9.43" yPosition="5" rotation="0" borderWidthOut="0" borderWidthIn="0" borderSoftnessOut="0" borderSoftnessIn="0" borderBevelSoftness="0" borderBevelPosition="0.5" borderOpacity="100" borderHue="0" borderSaturation="0" borderLuma="100" borderLightSourceDirection="36" borderLightSourceAltitude="25" maskTop="0" maskBottom="0" maskLeft="0" maskRight="0"/>
+                    </FlyParameters>
+                </Key>
+            </Keys>
+            <FadeToBlack rate="30" isFullyBlack="False"/>
+        </MixEffectBlock>
+    </MixEffectBlocks>
+    <DownstreamKeys>
+        <DownstreamKey index="0" fillSource="3" keySource="2" rate="50" maskEnabled="False" maskTop="9" maskBottom="-9" maskLeft="-16" maskRight="16" preMultipliedKey="False" clip="27.8" gain="45.4" invert="False" onAir="False" tie="False"/>
+        <DownstreamKey index="1" fillSource="3020" keySource="3021" rate="50" maskEnabled="False" maskTop="9" maskBottom="-9" maskLeft="-16" maskRight="16" preMultipliedKey="False" clip="69" gain="24.1" invert="False" onAir="False" tie="False"/>
+    </DownstreamKeys>
+    <ColorGenerators>
+        <ColorGenerator index="0" hue="50" saturation="100" luma="0"/>
+        <ColorGenerator index="1" hue="27" saturation="100" luma="50"/>
+    </ColorGenerators>
+    <Auxiliaries>
+        <Auxiliary id="8001" input="4"/>
+        <Auxiliary id="8002" input="4"/>
+        <Auxiliary id="8003" input="4"/>
+    </Auxiliaries>
+    <Settings abDirect="False" cameraAux="-1" SDI3GOutputLevel="LevelB">
+        <MultiViewVideoModes>
+            <MultiViewVideoMode coreVideoMode="525i5994 NTSC" multiViewVideoMode="1080i5994"/>
+            <MultiViewVideoMode coreVideoMode="525i5994 16:9" multiViewVideoMode="1080i5994"/>
+            <MultiViewVideoMode coreVideoMode="625i50 PAL" multiViewVideoMode="1080i50"/>
+            <MultiViewVideoMode coreVideoMode="625i50 16:9" multiViewVideoMode="1080i50"/>
+            <MultiViewVideoMode coreVideoMode="720p50" multiViewVideoMode="720p50"/>
+            <MultiViewVideoMode coreVideoMode="720p5994" multiViewVideoMode="720p5994"/>
+            <MultiViewVideoMode coreVideoMode="1080i50" multiViewVideoMode="1080i50"/>
+            <MultiViewVideoMode coreVideoMode="1080i5994" multiViewVideoMode="1080i5994"/>
+            <MultiViewVideoMode coreVideoMode="1080p2398" multiViewVideoMode="1080p2398"/>
+            <MultiViewVideoMode coreVideoMode="1080p24" multiViewVideoMode="1080p24"/>
+            <MultiViewVideoMode coreVideoMode="1080p25" multiViewVideoMode="1080i50"/>
+            <MultiViewVideoMode coreVideoMode="1080p2997" multiViewVideoMode="1080i5994"/>
+            <MultiViewVideoMode coreVideoMode="1080p50" multiViewVideoMode="1080i50"/>
+            <MultiViewVideoMode coreVideoMode="1080p5994" multiViewVideoMode="1080i5994"/>
+            <MultiViewVideoMode coreVideoMode="4KHDp2398" multiViewVideoMode="1080p2398"/>
+            <MultiViewVideoMode coreVideoMode="4KHDp24" multiViewVideoMode="1080p24"/>
+            <MultiViewVideoMode coreVideoMode="4KHDp25" multiViewVideoMode="1080i50"/>
+            <MultiViewVideoMode coreVideoMode="4KHDp2997" multiViewVideoMode="1080i5994"/>
+        </MultiViewVideoModes>
+        <DownConvertedHDVideoModes>
+            <DownConvertedHDVideoMode coreVideoMode="525i5994 NTSC" downConvertedHDVideoMode="525i5994 NTSC"/>
+            <DownConvertedHDVideoMode coreVideoMode="525i5994 16:9" downConvertedHDVideoMode="525i5994 16:9"/>
+            <DownConvertedHDVideoMode coreVideoMode="625i50 PAL" downConvertedHDVideoMode="625i50 PAL"/>
+            <DownConvertedHDVideoMode coreVideoMode="625i50 16:9" downConvertedHDVideoMode="625i50 16:9"/>
+            <DownConvertedHDVideoMode coreVideoMode="720p50" downConvertedHDVideoMode="720p50"/>
+            <DownConvertedHDVideoMode coreVideoMode="720p5994" downConvertedHDVideoMode="720p5994"/>
+            <DownConvertedHDVideoMode coreVideoMode="1080i50" downConvertedHDVideoMode="1080i50"/>
+            <DownConvertedHDVideoMode coreVideoMode="1080i5994" downConvertedHDVideoMode="1080i5994"/>
+            <DownConvertedHDVideoMode coreVideoMode="1080p2398" downConvertedHDVideoMode="1080p2398"/>
+            <DownConvertedHDVideoMode coreVideoMode="1080p24" downConvertedHDVideoMode="1080p24"/>
+            <DownConvertedHDVideoMode coreVideoMode="1080p25" downConvertedHDVideoMode="1080p25"/>
+            <DownConvertedHDVideoMode coreVideoMode="1080p2997" downConvertedHDVideoMode="1080p2997"/>
+            <DownConvertedHDVideoMode coreVideoMode="1080p50" downConvertedHDVideoMode="1080p50"/>
+            <DownConvertedHDVideoMode coreVideoMode="1080p5994" downConvertedHDVideoMode="1080p5994"/>
+            <DownConvertedHDVideoMode coreVideoMode="4KHDp2398" downConvertedHDVideoMode="1080p2398"/>
+            <DownConvertedHDVideoMode coreVideoMode="4KHDp24" downConvertedHDVideoMode="1080p24"/>
+            <DownConvertedHDVideoMode coreVideoMode="4KHDp25" downConvertedHDVideoMode="1080i50"/>
+            <DownConvertedHDVideoMode coreVideoMode="4KHDp2997" downConvertedHDVideoMode="1080i5994"/>
+        </DownConvertedHDVideoModes>
+        <AudioMonitors>
+            <AudioMonitor index="0" monitorEnabled="False"/>
+        </AudioMonitors>
+        <Inputs>
+            <Input id="1" shortName="Comp" longName="Computer 1" externalPortType="SDI"/>
+            <Input id="2" shortName="KEY" longName="KEY" externalPortType="SDI"/>
+            <Input id="3" shortName="FILL" longName="FILL" externalPortType="SDI"/>
+            <Input id="4" shortName="Anno" longName="Announcements" externalPortType="SDI"/>
+            <Input id="5" shortName="Cam5" longName="Camera 5" externalPortType="SDI"/>
+            <Input id="6" shortName="Cam6" longName="Camera 6" externalPortType="SDI"/>
+            <Input id="7" shortName="Cam7" longName="Camera 7" externalPortType="SDI"/>
+            <Input id="8" shortName="Cam8" longName="Camera 8" externalPortType="SDI"/>
+            <Input id="9" shortName="StgD" longName="Comp. Stage Display" externalPortType="SDI"/>
+            <Input id="10" shortName="Cm10" longName="Camera 10" externalPortType="SDI"/>
+        </Inputs>
+        <MediaPool>
+            <Clips>
+                <Clip index="0" maxFrameCount="360"/>
+                <Clip index="1" maxFrameCount="360"/>
+            </Clips>
+        </MediaPool>
+        <MultiViews>
+            <MultiView index="0" layout="ProgramTop" vuMeterOpacity="1" programPreviewSwapped="False">
+                <Windows>
+                    <Window index="0" input="10011" vuMeterEnabled="False" safeAreaEnabled="True"/>
+                    <Window index="1" input="10010" vuMeterEnabled="False" safeAreaEnabled="False"/>
+                    <Window index="2" input="1" vuMeterEnabled="False" safeAreaEnabled="False"/>
+                    <Window index="3" input="8001" vuMeterEnabled="False" safeAreaEnabled="False"/>
+                    <Window index="4" input="8002" vuMeterEnabled="False" safeAreaEnabled="False"/>
+                    <Window index="5" input="8003" vuMeterEnabled="False" safeAreaEnabled="False"/>
+                    <Window index="6" input="5" vuMeterEnabled="False" safeAreaEnabled="False"/>
+                    <Window index="7" input="6" vuMeterEnabled="False" safeAreaEnabled="False"/>
+                    <Window index="8" input="7" vuMeterEnabled="False" safeAreaEnabled="False"/>
+                    <Window index="9" input="8" vuMeterEnabled="False" safeAreaEnabled="False"/>
+                </Windows>
+            </MultiView>
+        </MultiViews>
+        <ButtonMapping>
+            <Button index="0" externalInputIndex="0" mappedToCamera="True" mappedCameraModelName="Blackmagic Generic"/>
+            <Button index="1" externalInputIndex="1" mappedToCamera="True" mappedCameraModelName="Blackmagic Generic"/>
+            <Button index="2" externalInputIndex="2" mappedToCamera="True" mappedCameraModelName="Blackmagic Generic"/>
+            <Button index="3" externalInputIndex="3" mappedToCamera="True" mappedCameraModelName="Blackmagic Generic"/>
+            <Button index="4" externalInputIndex="4" mappedToCamera="True" mappedCameraModelName="Blackmagic Generic"/>
+            <Button index="5" externalInputIndex="5" mappedToCamera="True" mappedCameraModelName="Blackmagic Generic"/>
+            <Button index="6" externalInputIndex="6" mappedToCamera="True" mappedCameraModelName="Blackmagic Generic"/>
+            <Button index="7" externalInputIndex="7" mappedToCamera="True" mappedCameraModelName="Blackmagic Generic"/>
+            <Button index="8" externalInputIndex="8" mappedToCamera="True" mappedCameraModelName="Blackmagic Generic"/>
+            <Button index="9" externalInputIndex="9" mappedToCamera="True" mappedCameraModelName="Blackmagic Generic"/>
+        </ButtonMapping>
+        <Remotes>
+            <Remote index="0" function="PTZ VISCA"/>
+        </Remotes>
+        <UpstreamKeys sizeLink="True"/>
+    </Settings>
+    <VideoMode videoMode="1080i5994"/>
+    <HyperDecks>
+        <HyperDeck id="0" networkAddress="0.0.0.0" input="0" autoRoll="False" autoRollFrameDelay="0"/>
+        <HyperDeck id="1" networkAddress="0.0.0.0" input="0" autoRoll="False" autoRollFrameDelay="0"/>
+        <HyperDeck id="2" networkAddress="0.0.0.0" input="0" autoRoll="False" autoRollFrameDelay="0"/>
+        <HyperDeck id="3" networkAddress="0.0.0.0" input="0" autoRoll="False" autoRollFrameDelay="0"/>
+    </HyperDecks>
+    <AudioMixer programOutGain="2.4" programOutBalance="0" programOutFollowFadeToBlack="False" audioFollowVideoCrossfadeTransition="False">
+        <AudioInputs>
+            <AudioInput id="1" mixOption="Off" gain="0" balance="0"/>
+            <AudioInput id="2" mixOption="Off" gain="0" balance="0"/>
+            <AudioInput id="3" mixOption="Off" gain="0" balance="0"/>
+            <AudioInput id="4" mixOption="Off" gain="0" balance="0"/>
+            <AudioInput id="5" mixOption="Off" gain="0.6" balance="0"/>
+            <AudioInput id="6" mixOption="Off" gain="0" balance="0"/>
+            <AudioInput id="7" mixOption="Off" gain="0" balance="0"/>
+            <AudioInput id="8" mixOption="Off" gain="0" balance="0"/>
+            <AudioInput id="9" mixOption="Off" gain="0" balance="0"/>
+            <AudioInput id="10" mixOption="Off" gain="0" balance="0"/>
+            <AudioInput id="2001" mixOption="AudioFollowVideo" gain="0" balance="0"/>
+            <AudioInput id="2002" mixOption="AudioFollowVideo" gain="0" balance="0"/>
+            <AudioInput id="1201" mixOption="On" gain="0" balance="0"/>
+            <AudioInput id="1001" mixOption="On" gain="2.4" balance="0"/>
+        </AudioInputs>
+        <AudioMonitorOutputs>
+            <AudioMonitorOutput index="0" gain="0" mute="False" solo="False" soloInput="1" dim="False" dimLevel="20"/>
+        </AudioMonitorOutputs>
+    </AudioMixer>
+    <MediaPlayers>
+        <MediaPlayer index="0" sourceType="Still" sourceIndex="29"/>
+        <MediaPlayer index="1" sourceType="Still" sourceIndex="28"/>
+    </MediaPlayers>`,
+  after: `
+    <CameraControl>
+        <Parameter device="1" category="Lens" parameter="ApertureFstop" value="5"/>
+        <Parameter device="1" category="Video" parameter="ManualWhiteBalance" temperature="5600" tint="0"/>
+        <Parameter device="1" category="Video" parameter="Exposure" value="20000"/>
+        <Parameter device="1" category="Video" parameter="DetailLevel" value="1"/>
+        <Parameter device="1" category="Video" parameter="SensorGainInDecibels" value="0"/>
+        <Parameter device="1" category="Video" parameter="SensorNDFilter" value="0"/>
+        <Parameter device="1" category="ColorCorrection" parameter="LiftAdjust" red="0" green="0" blue="0" luma="0"/>
+        <Parameter device="1" category="ColorCorrection" parameter="GammaAdjust" red="0" green="0" blue="0" luma="0"/>
+        <Parameter device="1" category="ColorCorrection" parameter="GainAdjust" red="1" green="1" blue="1" luma="1"/>
+        <Parameter device="1" category="ColorCorrection" parameter="OffsetAdjust" red="0" green="0" blue="0" luma="0"/>
+        <Parameter device="1" category="ColorCorrection" parameter="ContrastAdjust" pivot="0.5" adjust="1"/>
+        <Parameter device="1" category="ColorCorrection" parameter="LumaMix" value="1"/>
+        <Parameter device="1" category="ColorCorrection" parameter="ColorAdjust" hue="0" saturation="1"/>
+        <Parameter device="2" category="Lens" parameter="ApertureFstop" value="5"/>
+        <Parameter device="2" category="Video" parameter="ManualWhiteBalance" temperature="5600" tint="0"/>
+        <Parameter device="2" category="Video" parameter="Exposure" value="20000"/>
+        <Parameter device="2" category="Video" parameter="DetailLevel" value="1"/>
+        <Parameter device="2" category="Video" parameter="SensorGainInDecibels" value="0"/>
+        <Parameter device="2" category="Video" parameter="SensorNDFilter" value="0"/>
+        <Parameter device="2" category="ColorCorrection" parameter="LiftAdjust" red="0" green="0" blue="0" luma="0"/>
+        <Parameter device="2" category="ColorCorrection" parameter="GammaAdjust" red="0" green="0" blue="0" luma="0"/>
+        <Parameter device="2" category="ColorCorrection" parameter="GainAdjust" red="1" green="1" blue="1" luma="1"/>
+        <Parameter device="2" category="ColorCorrection" parameter="OffsetAdjust" red="0" green="0" blue="0" luma="0"/>
+        <Parameter device="2" category="ColorCorrection" parameter="ContrastAdjust" pivot="0.5" adjust="1"/>
+        <Parameter device="2" category="ColorCorrection" parameter="LumaMix" value="1"/>
+        <Parameter device="2" category="ColorCorrection" parameter="ColorAdjust" hue="0" saturation="1"/>
+        <Parameter device="3" category="Lens" parameter="ApertureFstop" value="5"/>
+        <Parameter device="3" category="Video" parameter="ManualWhiteBalance" temperature="5600" tint="0"/>
+        <Parameter device="3" category="Video" parameter="Exposure" value="20000"/>
+        <Parameter device="3" category="Video" parameter="DetailLevel" value="1"/>
+        <Parameter device="3" category="Video" parameter="SensorGainInDecibels" value="0"/>
+        <Parameter device="3" category="Video" parameter="SensorNDFilter" value="0"/>
+        <Parameter device="3" category="ColorCorrection" parameter="LiftAdjust" red="0" green="0" blue="0" luma="0"/>
+        <Parameter device="3" category="ColorCorrection" parameter="GammaAdjust" red="0" green="0" blue="0" luma="0"/>
+        <Parameter device="3" category="ColorCorrection" parameter="GainAdjust" red="1" green="1" blue="1" luma="1"/>
+        <Parameter device="3" category="ColorCorrection" parameter="OffsetAdjust" red="0" green="0" blue="0" luma="0"/>
+        <Parameter device="3" category="ColorCorrection" parameter="ContrastAdjust" pivot="0.5" adjust="1"/>
+        <Parameter device="3" category="ColorCorrection" parameter="LumaMix" value="1"/>
+        <Parameter device="3" category="ColorCorrection" parameter="ColorAdjust" hue="0" saturation="1"/>
+        <Parameter device="4" category="Lens" parameter="ApertureFstop" value="5"/>
+        <Parameter device="4" category="Video" parameter="ManualWhiteBalance" temperature="5600" tint="0"/>
+        <Parameter device="4" category="Video" parameter="Exposure" value="20000"/>
+        <Parameter device="4" category="Video" parameter="DetailLevel" value="1"/>
+        <Parameter device="4" category="Video" parameter="SensorGainInDecibels" value="0"/>
+        <Parameter device="4" category="Video" parameter="SensorNDFilter" value="0"/>
+        <Parameter device="4" category="ColorCorrection" parameter="LiftAdjust" red="0" green="0" blue="0" luma="0"/>
+        <Parameter device="4" category="ColorCorrection" parameter="GammaAdjust" red="0" green="0" blue="0" luma="0"/>
+        <Parameter device="4" category="ColorCorrection" parameter="GainAdjust" red="1" green="1" blue="1" luma="1"/>
+        <Parameter device="4" category="ColorCorrection" parameter="OffsetAdjust" red="0" green="0" blue="0" luma="0"/>
+        <Parameter device="4" category="ColorCorrection" parameter="ContrastAdjust" pivot="0.5" adjust="1"/>
+        <Parameter device="4" category="ColorCorrection" parameter="LumaMix" value="1"/>
+        <Parameter device="4" category="ColorCorrection" parameter="ColorAdjust" hue="0" saturation="1"/>
+        <Parameter device="5" category="Lens" parameter="ApertureFstop" value="5"/>
+        <Parameter device="5" category="Video" parameter="ManualWhiteBalance" temperature="5600" tint="0"/>
+        <Parameter device="5" category="Video" parameter="Exposure" value="20000"/>
+        <Parameter device="5" category="Video" parameter="DetailLevel" value="1"/>
+        <Parameter device="5" category="Video" parameter="SensorGainInDecibels" value="0"/>
+        <Parameter device="5" category="Video" parameter="SensorNDFilter" value="0"/>
+        <Parameter device="5" category="ColorCorrection" parameter="LiftAdjust" red="0" green="0" blue="0" luma="0"/>
+        <Parameter device="5" category="ColorCorrection" parameter="GammaAdjust" red="0" green="0" blue="0" luma="0"/>
+        <Parameter device="5" category="ColorCorrection" parameter="GainAdjust" red="1" green="1" blue="1" luma="1"/>
+        <Parameter device="5" category="ColorCorrection" parameter="OffsetAdjust" red="0" green="0" blue="0" luma="0"/>
+        <Parameter device="5" category="ColorCorrection" parameter="ContrastAdjust" pivot="0.5" adjust="1"/>
+        <Parameter device="5" category="ColorCorrection" parameter="LumaMix" value="1"/>
+        <Parameter device="5" category="ColorCorrection" parameter="ColorAdjust" hue="0" saturation="1"/>
+        <Parameter device="6" category="Lens" parameter="ApertureFstop" value="5"/>
+        <Parameter device="6" category="Video" parameter="ManualWhiteBalance" temperature="5600" tint="0"/>
+        <Parameter device="6" category="Video" parameter="Exposure" value="20000"/>
+        <Parameter device="6" category="Video" parameter="DetailLevel" value="1"/>
+        <Parameter device="6" category="Video" parameter="SensorGainInDecibels" value="0"/>
+        <Parameter device="6" category="Video" parameter="SensorNDFilter" value="0"/>
+        <Parameter device="6" category="ColorCorrection" parameter="LiftAdjust" red="0" green="0" blue="0" luma="0"/>
+        <Parameter device="6" category="ColorCorrection" parameter="GammaAdjust" red="0" green="0" blue="0" luma="0"/>
+        <Parameter device="6" category="ColorCorrection" parameter="GainAdjust" red="1" green="1" blue="1" luma="1"/>
+        <Parameter device="6" category="ColorCorrection" parameter="OffsetAdjust" red="0" green="0" blue="0" luma="0"/>
+        <Parameter device="6" category="ColorCorrection" parameter="ContrastAdjust" pivot="0.5" adjust="1"/>
+        <Parameter device="6" category="ColorCorrection" parameter="LumaMix" value="1"/>
+        <Parameter device="6" category="ColorCorrection" parameter="ColorAdjust" hue="0" saturation="1"/>
+        <Parameter device="7" category="Lens" parameter="ApertureFstop" value="5"/>
+        <Parameter device="7" category="Video" parameter="ManualWhiteBalance" temperature="5600" tint="0"/>
+        <Parameter device="7" category="Video" parameter="Exposure" value="20000"/>
+        <Parameter device="7" category="Video" parameter="DetailLevel" value="1"/>
+        <Parameter device="7" category="Video" parameter="SensorGainInDecibels" value="0"/>
+        <Parameter device="7" category="Video" parameter="SensorNDFilter" value="0"/>
+        <Parameter device="7" category="ColorCorrection" parameter="LiftAdjust" red="0" green="0" blue="0" luma="0"/>
+        <Parameter device="7" category="ColorCorrection" parameter="GammaAdjust" red="0" green="0" blue="0" luma="0"/>
+        <Parameter device="7" category="ColorCorrection" parameter="GainAdjust" red="1" green="1" blue="1" luma="1"/>
+        <Parameter device="7" category="ColorCorrection" parameter="OffsetAdjust" red="0" green="0" blue="0" luma="0"/>
+        <Parameter device="7" category="ColorCorrection" parameter="ContrastAdjust" pivot="0.5" adjust="1"/>
+        <Parameter device="7" category="ColorCorrection" parameter="LumaMix" value="1"/>
+        <Parameter device="7" category="ColorCorrection" parameter="ColorAdjust" hue="0" saturation="1"/>
+        <Parameter device="8" category="Lens" parameter="ApertureFstop" value="5"/>
+        <Parameter device="8" category="Video" parameter="ManualWhiteBalance" temperature="5600" tint="0"/>
+        <Parameter device="8" category="Video" parameter="Exposure" value="20000"/>
+        <Parameter device="8" category="Video" parameter="DetailLevel" value="1"/>
+        <Parameter device="8" category="Video" parameter="SensorGainInDecibels" value="0"/>
+        <Parameter device="8" category="Video" parameter="SensorNDFilter" value="0"/>
+        <Parameter device="8" category="ColorCorrection" parameter="LiftAdjust" red="0" green="0" blue="0" luma="0"/>
+        <Parameter device="8" category="ColorCorrection" parameter="GammaAdjust" red="0" green="0" blue="0" luma="0"/>
+        <Parameter device="8" category="ColorCorrection" parameter="GainAdjust" red="1" green="1" blue="1" luma="1"/>
+        <Parameter device="8" category="ColorCorrection" parameter="OffsetAdjust" red="0" green="0" blue="0" luma="0"/>
+        <Parameter device="8" category="ColorCorrection" parameter="ContrastAdjust" pivot="0.5" adjust="1"/>
+        <Parameter device="8" category="ColorCorrection" parameter="LumaMix" value="1"/>
+        <Parameter device="8" category="ColorCorrection" parameter="ColorAdjust" hue="0" saturation="1"/>
+        <Parameter device="9" category="Lens" parameter="ApertureFstop" value="5"/>
+        <Parameter device="9" category="Video" parameter="ManualWhiteBalance" temperature="5600" tint="0"/>
+        <Parameter device="9" category="Video" parameter="Exposure" value="20000"/>
+        <Parameter device="9" category="Video" parameter="DetailLevel" value="1"/>
+        <Parameter device="9" category="Video" parameter="SensorGainInDecibels" value="0"/>
+        <Parameter device="9" category="Video" parameter="SensorNDFilter" value="0"/>
+        <Parameter device="9" category="ColorCorrection" parameter="LiftAdjust" red="0" green="0" blue="0" luma="0"/>
+        <Parameter device="9" category="ColorCorrection" parameter="GammaAdjust" red="0" green="0" blue="0" luma="0"/>
+        <Parameter device="9" category="ColorCorrection" parameter="GainAdjust" red="1" green="1" blue="1" luma="1"/>
+        <Parameter device="9" category="ColorCorrection" parameter="OffsetAdjust" red="0" green="0" blue="0" luma="0"/>
+        <Parameter device="9" category="ColorCorrection" parameter="ContrastAdjust" pivot="0.5" adjust="1"/>
+        <Parameter device="9" category="ColorCorrection" parameter="LumaMix" value="1"/>
+        <Parameter device="9" category="ColorCorrection" parameter="ColorAdjust" hue="0" saturation="1"/>
+        <Parameter device="10" category="Lens" parameter="ApertureFstop" value="5"/>
+        <Parameter device="10" category="Video" parameter="ManualWhiteBalance" temperature="5600" tint="0"/>
+        <Parameter device="10" category="Video" parameter="Exposure" value="20000"/>
+        <Parameter device="10" category="Video" parameter="DetailLevel" value="1"/>
+        <Parameter device="10" category="Video" parameter="SensorGainInDecibels" value="0"/>
+        <Parameter device="10" category="Video" parameter="SensorNDFilter" value="0"/>
+        <Parameter device="10" category="ColorCorrection" parameter="LiftAdjust" red="0" green="0" blue="0" luma="0"/>
+        <Parameter device="10" category="ColorCorrection" parameter="GammaAdjust" red="0" green="0" blue="0" luma="0"/>
+        <Parameter device="10" category="ColorCorrection" parameter="GainAdjust" red="1" green="1" blue="1" luma="1"/>
+        <Parameter device="10" category="ColorCorrection" parameter="OffsetAdjust" red="0" green="0" blue="0" luma="0"/>
+        <Parameter device="10" category="ColorCorrection" parameter="ContrastAdjust" pivot="0.5" adjust="1"/>
+        <Parameter device="10" category="ColorCorrection" parameter="LumaMix" value="1"/>
+        <Parameter device="10" category="ColorCorrection" parameter="ColorAdjust" hue="0" saturation="1"/>
+        <Property device="1" property="ApertureCoarse" value="1"/>
+        <Property device="1" property="Locked" value="False"/>
+        <Property device="2" property="ApertureCoarse" value="1"/>
+        <Property device="2" property="Locked" value="False"/>
+        <Property device="3" property="ApertureCoarse" value="1"/>
+        <Property device="3" property="Locked" value="False"/>
+        <Property device="4" property="ApertureCoarse" value="1"/>
+        <Property device="4" property="Locked" value="False"/>
+        <Property device="5" property="ApertureCoarse" value="1"/>
+        <Property device="5" property="Locked" value="False"/>
+        <Property device="6" property="ApertureCoarse" value="1"/>
+        <Property device="6" property="Locked" value="False"/>
+        <Property device="7" property="ApertureCoarse" value="1"/>
+        <Property device="7" property="Locked" value="False"/>
+        <Property device="8" property="ApertureCoarse" value="1"/>
+        <Property device="8" property="Locked" value="False"/>
+        <Property device="9" property="ApertureCoarse" value="1"/>
+        <Property device="9" property="Locked" value="False"/>
+        <Property device="10" property="ApertureCoarse" value="1"/>
+        <Property device="10" property="Locked" value="False"/>
+    </CameraControl>`
+};
 const ATEM_ON_SCREEN_FRAMES = LAMP_CONFIG.holdFrames;
 
 // ---- Hold (on-air) time per slide ----
@@ -3268,12 +3641,17 @@ function atemFixedMacroOps(m){
   return o;
 }
 
-// Builds the complete ATEM XML text (MediaPool + MacroPool + MacroControl) for one service.
+// Builds the complete ATEM XML text for one service: the standard Sunday settings
+// (LAMP_STANDARD_SETUP) plus this week's MediaPool, MacroPool and MacroControl.
 function buildAtemXml(base, slides, stillNames){
   const I = '    ';
   const L = [];
   L.push('<?xml version="1.0" encoding="UTF-8"?>');
   L.push(`<Profile majorVersion="${atemEsc(base.majorVersion)}" minorVersion="${atemEsc(base.minorVersion)}" product="${atemEsc(base.product)}">`);
+
+  // ---- standard Sunday settings, part 1 (MixEffectBlocks ... MediaPlayers) ----
+  // Pasted as-is so the restore resets anything changed since Sunday (e.g. on Wednesday night).
+  L.push(LAMP_STANDARD_SETUP.before.replace(/^\n/, ''));
 
   // ---- MediaPool ----
   L.push(`${I}<MediaPool>`);
@@ -3291,6 +3669,9 @@ function buildAtemXml(base, slides, stillNames){
   });
   L.push(`${I}${I}</Clips>`);
   L.push(`${I}</MediaPool>`);
+
+  // ---- standard Sunday settings, part 2 (CameraControl), in ATEM's own section order ----
+  L.push(LAMP_STANDARD_SETUP.after.replace(/^\n/, ''));
 
   // ---- MacroPool ----
   const stub = (idx, name, desc) =>
@@ -3364,6 +3745,8 @@ async function loadAtemBaseline(){
   if(!best){ logLine('No ATEM export (.xml) found in the baseline folder.', 'err'); return null; }
   const base = parseAtemBaseline(await best.f.text());
   base.fileName = best.name;
+  // The standard settings only fit the switcher model they were saved from; say so if the baseline is a different model.
+  if(base.product !== LAMP_STANDARD_SETUP.product) logLine(`The baseline export is from "${base.product}", but LAMP's standard settings are for "${LAMP_STANDARD_SETUP.product}". Check the switcher model before you restore.`, 'warn');
   if(xmlCount > 1) logLine(`The baseline folder holds ${xmlCount} ATEM exports (.xml). LAMP is using the newest: ${best.name}. A baseline folder should hold exactly one export.`, 'warn');
 
   // Vet the carried-over media: a file the XML mentions but the folder lacks is skipped (with a warning)
@@ -3771,6 +4154,7 @@ const REVLOG = [
   "date": "2026-11-08",
   "title": "Brand look, macro layout, cheat sheet, checks",
   "items": [
+   "One restore now resets the switcher too: LAMP's ATEM file includes the standard Sunday switcher settings (keyers, DSKs, aux outputs, inputs, audio, transitions, media players and cameras) along with this week's stills and macros. In File > Restore leave every section ticked. There is no separate standard file to import first, so Wednesday-night changes can no longer break Sunday's macros. Restore before the service, not during it (it also sets Program and Preview), and don't restore the old standard file after LAMP's, because it replaces this week's macros and stills.",
    "Verse references stay on one line: when a point is too long for one line, the whole reference, for example (vs. 13-29), moves to the next line instead of splitting.",
    "New layout: a sidebar on the left stays in view while you scroll. It shows this week's three steps (click one to jump to it), the setup status, the Export button and Resources.",
    "The banner across the top keeps the church name, L.A.M.P., the acronym and Psalm 119:105, with a larger Calvary logo. What's new, Feedback and Dark mode sit on its right.",
@@ -3980,6 +4364,7 @@ function lampInfoText(service, dateVal, slides, base){
   L.push('On-air seconds by slide: ' + slides.map(s => s.counter + '=' + effectiveHoldSec(s) + (s.holdSec > 0 ? '*' : '')).join(', ') + '   (* = set by hand)');
   if(base){
     L.push('ATEM baseline export: ' + (base.fileName || '?'));
+    L.push('Standard switcher settings included from: ' + LAMP_STANDARD_SETUP.source);
     L.push('Carried from baseline: ' + base.keptStills.length + ' still(s), ' + base.clips.length + ' clip(s)');
     if(base.missing && base.missing.length) L.push('Baseline files not found and left out: ' + base.missing.join(', '));
   } else {
@@ -4179,7 +4564,7 @@ function showDonePanel(parentName, dateVal, saved){
   el.innerHTML = `<h4>Saved</h4><div>Folder: <b>${esc(parentName)} / ${esc(dateVal)}</b></div><ul style="margin:6px 0 0; padding-left:20px;">${lines}</ul>`
     + (anyAtem ? `<div style="margin-top:10px;"><b>Next, in ATEM Software Control:</b></div><ol>
         <li>Choose <b>File → Restore</b> and pick the service’s <b>LAMP … .xml</b> file above.</li>
-        <li>Tick <b>only Media Pool and Macros</b>, then click Restore.</li>
+        <li>Leave <b>every section ticked</b>, then click Restore. This also resets the switcher to the standard Sunday settings (do it before the service: it changes Program and Preview).</li>
         <li>Check the Macros window: this week’s buttons start at slot ${ATEM_MACRO_FIRST} with <b>Title</b>.</li></ol>` : '');
   el.style.display = 'block';
   // Sidebar: step 3 now says when and where the files went

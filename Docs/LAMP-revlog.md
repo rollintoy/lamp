@@ -3,8 +3,9 @@
 Newest first. Source of truth: `revlog.py` in the build folder; the same text appears in the app (click the version badge).
 
 ## LAMP v7 - Brand look, macro layout, cheat sheet, checks
-*2026-11-08 (updated 2026-12-06, build 2026-12-06.3)*
+*2026-11-08 (updated 2026-12-13, build 2026-12-13.1)*
 
+- One restore now resets the switcher too: LAMP's ATEM file includes the standard Sunday switcher settings (keyers, DSKs, aux outputs, inputs, audio, transitions, media players and cameras) along with this week's stills and macros. In File > Restore leave every section ticked. There is no separate standard file to import first, so Wednesday-night changes can no longer break Sunday's macros. Restore before the service, not during it (it also sets Program and Preview), and don't restore the old standard file after LAMP's, because it replaces this week's macros and stills.
 - Verse references stay on one line: when a point is too long for one line, the whole reference, for example (vs. 13-29), moves to the next line instead of splitting.
 - New layout: a sidebar on the left stays in view while you scroll. It shows this week's three steps (click one to jump to it), the setup status, the Export button and Resources.
 - The banner across the top keeps the church name, L.A.M.P., the acronym and Psalm 119:105, with a larger Calvary logo. What's new, Feedback and Dark mode sit on its right.
