@@ -3,8 +3,10 @@
 Newest first. Source of truth: `revlog.py` in the build folder; the same text appears in the app (click the version badge).
 
 ## LAMP v7 - Brand look, macro layout, cheat sheet, checks
-*2026-11-08 (updated 2026-12-13, build 2026-12-13.1)*
+*2026-11-08 (updated 2026-12-13, build 2026-12-13.2)*
 
+- Longer on-air times so people can write the point down: each point now gets 6 s + 1.5 s per word, plus 3 s when it ends with a verse reference, kept between 12 and 25 s (was 10 s + 0.8 s per word, 12 to 30 s). Titles stay at 20 s. Short points come off sooner than the old fixed 20 s; nothing stays up longer than 25 s. Typing a number in the On air (s) column still overrides one slide.
+- New Slide timing card in the sidebar shows the numbers behind the suggested on-air times. "Use recommended timing" is ticked and the numbers are grayed out; untick it only if you deliberately want your own numbers. Custom numbers are remembered on that computer, the card shows an amber Custom tag and stays open while they are on, and Back to recommended clears them. LAMP-info.txt notes which timing was used.
 - One restore now resets the switcher too: LAMP's ATEM file includes the standard Sunday switcher settings (keyers, DSKs, aux outputs, inputs, audio, transitions, media players and cameras) along with this week's stills and macros. In File > Restore leave every section ticked. There is no separate standard file to import first, so Wednesday-night changes can no longer break Sunday's macros. Restore before the service, not during it (it also sets Program and Preview), and don't restore the old standard file after LAMP's, because it replaces this week's macros and stills.
 - Verse references stay on one line: when a point is too long for one line, the whole reference, for example (vs. 13-29), moves to the next line instead of splitting.
 - New layout: a sidebar on the left stays in view while you scroll. It shows this week's three steps (click one to jump to it), the setup status, the Export button and Resources.
