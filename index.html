@@ -25,9 +25,11 @@
     3. It shows every slide that will be produced as an editable row, with a
        live preview rendered with the actual on-air background asset and
        font, so mistakes are obvious before anything is saved.
-    4. When you click "Export", it renders every slide at full broadcast
+    4. When you click "Create this week's files", it renders every slide at full broadcast
        resolution (1920x1080, transparent PNG) and writes the files straight
        to a folder on disk, organized as  [date]/AM/...  and  [date]/PM/...
+    5. It then shows step-by-step directions for loading those files into
+       the switcher (ATEM Software Control, File > Restore).
 
   Why it must be opened in Chrome or Edge (not just previewed):
     Step 4 uses the browser's File System Access API
@@ -348,10 +350,8 @@
   }
   .macro-pill{display:inline-block; padding:2px 8px; border-radius:3px; background:var(--teal-pale); color:var(--heading); font-weight:600; font-size:12.5px; white-space:nowrap;}
   .slot-note{font-size:11px; color:var(--ink-soft); margin-top:3px;}
-  .slot-use{margin-left:auto; font-size:12.5px; color:var(--ink-soft);}
-  .slot-use.warn{color:var(--error); font-weight:600;}
   .reset-link{display:block; margin-top:4px; padding:0; border:0; background:none; color:var(--accent-dark); font-size:12px; cursor:pointer; text-decoration:underline;}
-  .cheat-btn{margin-left:10px;}
+  .cheat-btn{margin-left:auto;}
   /* One-page macro cheat sheet: hidden on screen, the ONLY thing shown when printing */
   #printSheet{display:none;}
   #printSheet .ps-h2{font-family:var(--display); font-weight:400; letter-spacing:.08em; font-size:14pt; color:#033b43; margin:12px 0 4px;}
@@ -711,7 +711,7 @@
     table.slide-table td:nth-child(6){grid-column:3; grid-row:1; text-align:right;}
     table.slide-table td:nth-child(3){grid-column:1 / -1; grid-row:2;}
     table.slide-table td:nth-child(4){grid-column:1 / -1; grid-row:3;}
-    table.slide-table td:nth-child(4)::before{content:"On air (s)"; display:block; font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); margin-bottom:2px;}
+    table.slide-table td:nth-child(4)::before{content:"Seconds"; display:block; font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); margin-bottom:2px;}
     table.slide-table td:nth-child(5){grid-column:1 / -1; grid-row:4;}
     table.slide-table td:nth-child(5) canvas{width:100%; max-width:100%; height:auto;}
     table.slide-table input.text-field{width:100%; box-sizing:border-box;}
@@ -736,7 +736,7 @@
   /* ==========================================================================
      LAYOUT 2026-12-06.3: sidebar, collapsible step 1, review tips, compact step 3
      ========================================================================== */
-  /* ---- Sidebar: this week's steps, setup + Export, Resources. Sticky so it stays put while the steps scroll. ---- */
+  /* ---- Sidebar: this week's steps, setup + the Create button, Help and printouts. Sticky so it stays put while the steps scroll. ---- */
   .sidebar{position:sticky; top:0; flex:0 0 280px; width:280px; height:100vh; overflow-y:auto;
     background:var(--sidebar); color:#DCEBEC; padding:22px 18px 28px; display:flex; flex-direction:column; gap:20px; font-size:14px;}
   .sb-h{margin:0 0 6px; font-family:var(--display); font-weight:400; letter-spacing:.12em; font-size:16px; color:var(--accent);}
@@ -812,6 +812,42 @@
   #generatePanel.compact .atem-box{border:0; padding:10px 2px 0; margin-top:6px;}
   #generatePanel.compact .atem-box > :not(.check){display:none !important;}
   #generatePanel.compact .atem-box .check{font-weight:400; color:var(--ink);}
+  /* ==========================================================================
+     FIRST-TIME DIRECTOR LAYOUT (2026-12-22.1): intro, practice bar, "Do this next", step 4
+     ========================================================================== */
+  /* What LAMP is for, in two sentences. Hidden once a sermon is in (updateSidebar). */
+  .intro{margin:0 0 26px; padding:16px 20px; background:var(--teal-pale); border-left:5px solid var(--accent); font-size:16.5px; line-height:1.5; color:var(--ink);}
+  .intro p{margin:0;} .intro p + p{margin-top:8px; font-size:15px;}
+  .text-btn{font:inherit; font-weight:700; background:none; border:0; padding:0; color:var(--heading); text-decoration:underline; cursor:pointer;}
+  /* Practice bar: stays at the top of the window for as long as the made-up sermon is loaded */
+  .practice-bar{position:sticky; top:0; z-index:20; display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; margin:0 0 20px; padding:10px 16px;
+    background:#F2B84B; color:#1d2a2c; border-radius:var(--radius); font-size:15px;}
+  .step{scroll-margin-top:14px;} body.practicing .step{scroll-margin-top:76px;}   /* keeps headings clear of the bar */
+  .practice-bar[hidden], .intro[hidden]{display:none;}
+  .practice-bar .text-btn{color:#1d2a2c; margin-left:auto;}
+  /* "Do this next": one plain sentence that always names the next action */
+  .next-h{font-size:12px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:#8FD6D8;}
+  .next-text{font-size:15px; line-height:1.4; color:#fff;}
+  .next-go{align-self:flex-start; background:none; border:0; padding:0; font:inherit; font-size:13px; color:#8FD6D8; text-decoration:underline; cursor:pointer;}
+  .sidebar #genSummary:empty{display:none;}
+  /* big "I am finished with this step" buttons (steps 2 and 4) */
+  .step-done{display:flex; justify-content:flex-end; margin-top:18px; padding-top:16px; border-top:1px solid var(--line);}
+  .step-done button, .load-steps button{font-size:16px; padding:12px 22px;}
+  button.is-done{background:#2F7D5C; border-color:#2F7D5C; color:#fff;}
+  /* the Slide timing card sits under "More options" in step 2 and keeps its dark sidebar colors */
+  .tips .sb-timing{background:var(--sidebar); max-width:420px; margin:0 0 14px;}
+  /* tags setup boxes that a director never has to touch */
+  .lead-tag{display:inline-block; font-size:12px; font-weight:700; padding:2px 10px; border-radius:99px; background:var(--warn); color:#fff; margin-bottom:8px;}
+  /* problems the media lead should know about: always visible, never folded away with the file list */
+  .lead-notes{margin-top:16px; padding:12px 16px; border:2px solid var(--warn); border-radius:var(--radius); font-size:14px;}
+  .lead-notes ul{margin:6px 0 0; padding-left:20px;} .lead-notes li{margin:4px 0; overflow-wrap:anywhere;}
+  .log-box{margin-top:14px;} .log-box summary{cursor:pointer; font-size:13.5px; font-weight:600; color:var(--heading);}
+  /* Step 4: the clicks inside ATEM Software Control, one block per service */
+  .load-steps + .load-steps{margin-top:26px; padding-top:22px; border-top:1px solid var(--line);}
+  .load-steps h3{margin:0 0 10px; font-size:18px; color:var(--heading);}
+  .load-steps ol{margin:0 0 16px; padding-left:26px; font-size:16.5px; line-height:1.5;} .load-steps li{margin-bottom:10px; overflow-wrap:anywhere;}
+  .during{margin-top:22px; padding:14px 18px; background:var(--teal-pale); color:var(--ink); font-size:15.5px; line-height:1.5;} .during p{margin:0;} .during p + p{margin-top:8px;}
+  .stop-note{margin:0 0 18px; padding:12px 16px; border:2px solid var(--warn); border-radius:var(--radius); font-size:15.5px; line-height:1.5;}
   /* ---- Narrow screens (under 900px): the sidebar becomes a block above the steps and Export goes back into step 3 ---- */
   @media (max-width:900px){
     .app-shell{display:block;}
@@ -840,7 +876,7 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
   /* Approve-before-update: look at the newest index.html WITHOUT using it. If its build number differs from this one,
      show the bar. Only "Update now" saves the new copy and reloads. "Not now" keeps working as is.
      lampCheckForUpdate() runs automatically a moment after opening, and also from the "Check for updates" button
-     (Resources). Each successful look saves the time as "last checked" (localStorage, wrapped in try/catch). */
+     (Help and printouts). Each successful look saves the time as "last checked" (localStorage, wrapped in try/catch). */
   window.lampCheckForUpdate = function(){
     return fetch('index.html', { cache:'no-store' }).then(function(r){ return r.ok ? r.text() : Promise.reject(); }).then(function(txt){
       try{ localStorage.setItem('lamp-last-check', new Date().toISOString()); }catch(e){}
@@ -895,36 +931,31 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
   <!-- ======================= SIDEBAR =======================
        Stays in view while the steps scroll (wide screens). Holds this week's progress (links to each step),
        the setup status pill, the Export button (the .save-bar from step 3 is moved in here by placeSaveBar()),
-       and Resources. Under 900px wide it becomes a plain block above the steps and Export returns to step 3. -->
+       and Resources. Under 900px wide it becomes a plain block above the steps and the Create button returns to step 3. -->
   <aside class="sidebar" id="sidebar" aria-label="This week and resources">
     <nav class="sb-nav" aria-label="Steps">
       <h2 class="sb-h">This week</h2>
-      <a href="#step1" data-step="1"><span class="sb-num" id="sbNum1">1</span><span>Load sermon<small id="sbStat1">Nothing loaded yet</small></span></a>
-      <a href="#step2" data-step="2"><span class="sb-num" id="sbNum2">2</span><span>Review slides<small id="sbStat2">No slides yet</small></span></a>
-      <a href="#step3" data-step="3"><span class="sb-num" id="sbNum3">3</span><span>Build files<small id="sbStat3">Not exported yet</small></span></a>
+      <a href="#step1" data-step="1"><span class="sb-num" id="sbNum1">1</span><span>Add the sermon<small id="sbStat1">Start here</small></span></a>
+      <a href="#step2" data-step="2"><span class="sb-num" id="sbNum2">2</span><span>Check the slides<small id="sbStat2">Waiting for a sermon</small></span></a>
+      <a href="#step3" data-step="3"><span class="sb-num" id="sbNum3">3</span><span>Create the files<small id="sbStat3">Not created yet</small></span></a>
+      <a href="#step4" data-step="4"><span class="sb-num" id="sbNum4">4</span><span>Load into the switcher<small id="sbStat4">After the files are created</small></span></a>
     </nav>
     <div class="sb-card" id="sbCard">
-      <!-- Setup status: green when the output folder (and ATEM export, if used) are set up, amber when not. Click to jump to what is missing. -->
+      <!-- Setup status: green when the output folder (and switcher copy, if used) are set up, amber when not. Click to jump to what is missing. -->
       <button type="button" class="status-pill needed" id="setupPill" title="Click to go to the setup items">Setup: checking&hellip;</button>
-      <div class="sb-where" id="sbWhere"></div>
+      <!-- "Do this next": one sentence written by updateNext(); the link under it scrolls to the right step -->
+      <div class="next-h">Do this next</div>
+      <div class="next-text" id="nextText" aria-live="polite"></div>
+      <button type="button" class="next-go" id="nextGo">Show me</button>
     </div>
-    <!-- Slide timing: how LAMP suggests each slide's on-air time. Locked to the recommended numbers
-         (fields grayed out) until someone deliberately unticks the box. Wired up in initTimingCard(). -->
-    <details class="sb-timing" id="timingCard">
-      <summary class="res-h">Slide timing <span class="tm-badge" id="tmBadge">Recommended</span></summary>
-      <label class="tm-lock"><input type="checkbox" id="tmUseRec" checked> Use recommended timing</label>
-      <p class="tm-help" id="tmHelp"></p>
-      <div class="tm-grid" id="tmGrid"></div>
-      <button type="button" class="ghost small" id="tmReset" hidden>Back to recommended</button>
-    </details>
     <!-- Resources: handouts, checklists and app updates, listed in the sidebar (open by default; click the heading to fold it) -->
-    <details class="resources" id="resources" aria-label="Resources" open>
-      <summary class="res-h">Resources <span class="res-sub">user guide, speaker guide, checklist, updates</span></summary>
+    <details class="resources" id="resources" aria-label="Help and printouts" open>
+      <summary class="res-h">Help and printouts <span class="res-sub">user guide, speaker guide, checklist, updates</span></summary>
       <div class="res-grid">
         <div class="res-card web-only"><b>User guide</b><span>The full guide for directors and operators: one-time setup, every week, service day, troubleshooting.</span><div class="res-btns"><a class="ghost small" href="Docs/LAMP-user-guide.pdf" target="_blank" rel="noopener">Open PDF</a><a class="ghost small" href="Docs/LAMP-user-guide.docx" download>Word version</a></div></div>
         <div class="res-card web-only"><b>Quick reference</b><span>One page: the weekly steps from sermon PDF to ATEM.</span><div class="res-btns"><a class="ghost small" href="Docs/LAMP-quick-reference.pdf" target="_blank" rel="noopener">Open PDF</a><a class="ghost small" href="Docs/LAMP-quick-reference.docx" download>Word version</a></div></div>
         <div class="res-card"><b>Guest speaker guide</b><span>One page showing how to format an outline, with examples. Send it to guest speakers.</span><div class="res-btns"><button type="button" class="ghost small" id="speakerGuideBtn">Print or save as PDF</button><a class="ghost small web-only" href="Docs/LAMP-speaker-guide.pdf" target="_blank" rel="noopener">Open ready-made PDF</a></div></div>
-        <div class="res-card web-only"><b>Service macro matrix</b><span>What each fixed ATEM macro (Reset, Songs, Video, Message, Prayer, Clear) sets.</span><div class="res-btns"><a class="ghost small" href="Docs/LAMP-macro-matrix.pdf" target="_blank" rel="noopener">Open PDF</a></div></div>
+        <div class="res-card web-only"><b>Service macro matrix</b><span>What each fixed switcher button (Reset, Songs, Video, Message, Prayer, Clear) sets.</span><div class="res-btns"><a class="ghost small" href="Docs/LAMP-macro-matrix.pdf" target="_blank" rel="noopener">Open PDF</a></div></div>
         <div class="res-card"><b>Rehearsal checklist</b><span>Test a Restore on a weeknight. Tick it on screen, save the results, or print it.</span><div class="res-btns"><button type="button" class="ghost small" id="rehearseBtn">Open checklist</button></div></div>
         <div class="res-card web-only"><b>App updates</b><span id="updStatus">Build <span id="updBuild"></span>. Last checked: <span id="updLast">never</span>.</span><div class="res-btns"><button type="button" class="ghost small" id="updCheckBtn">Check for updates</button></div><div class="upd-result" id="updResult" aria-live="polite"></div></div>
       </div>
@@ -940,12 +971,20 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
        know whether this browser supports the File System Access API. -->
   <div class="compat-note" id="compatNote" style="display:none;"></div>
 
+  <!-- Shown while the made-up sermon is loaded. Practice files go to [output folder]/Practice/ (see runExport). -->
+  <div class="practice-bar" id="practiceBar" hidden><span><b>PRACTICE.</b> This is a made-up sermon. Its files go in a folder called Practice, not in Sunday&rsquo;s folder.</span><button type="button" class="text-btn" id="practiceStop">Stop practicing</button></div>
+  <!-- What LAMP is for. Hidden as soon as a sermon is in. -->
+  <div class="intro" id="intro">
+    <p><b>What LAMP does:</b> it turns the pastor&rsquo;s sermon outline into the words that appear at the bottom of the screen, and makes one button for each on the switcher. Work through steps 1 to 4 in order.</p>
+    <p>First time? <button type="button" class="text-btn" id="sampleBtn">Practice with a made-up sermon</button>. Practice files stay separate from Sunday&rsquo;s.</p>
+  </div>
+
   <!-- ======================= STEP 1: LOAD ======================= -->
   <div class="step" id="step1">
     <div class="step-num" id="stepNum1">1</div>
     <div class="step-body">
-      <div class="step-title">Load the sermon PDF</div>
-      <p class="step-desc">Drop the speaker&rsquo;s sermon PDF into the AM or PM box, or pick it from the shared folder. Load one PDF per service; skip PM if there is no evening service.</p>
+      <div class="step-title">Add the sermon</div>
+      <p class="step-desc">Drag the speaker&rsquo;s PDF onto the matching box, or click the button to find it. No evening service? Leave that box empty.</p>
     </div>
   </div>
   <section class="panel" id="loadPanel">
@@ -953,36 +992,39 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
     <div class="loaded-summary" id="loadedSummary"><span id="loadedChips"></span><button type="button" class="ghost small" id="loaderToggle">Change&hellip;</button></div>
     <div class="pdf-loader">
       <div class="pdf-drop" id="dropAM">
-        <h4>AM sermon PDF</h4>
-        <p>Drop the PDF here, or choose the file.</p>
-        <button class="ghost small" type="button" id="pickAM">Choose PDF&hellip;</button>
+        <h4>Sunday morning (AM)</h4>
+        <p>Drag the PDF here, or</p>
+        <button class="ghost small" type="button" id="pickAM">Find the PDF&hellip;</button>
         <input type="file" id="fileAM" accept="application/pdf,.pdf" hidden>
         <div id="statusAM" aria-live="polite"></div>
       </div>
       <div class="pdf-drop" id="dropPM">
-        <h4>PM sermon PDF</h4>
-        <p>Drop the PDF here, or choose the file.</p>
-        <button class="ghost small" type="button" id="pickPM">Choose PDF&hellip;</button>
+        <h4>Sunday evening (PM)</h4>
+        <p>Drag the PDF here, or</p>
+        <button class="ghost small" type="button" id="pickPM">Find the PDF&hellip;</button>
         <input type="file" id="filePM" accept="application/pdf,.pdf" hidden>
         <div id="statusPM" aria-live="polite"></div>
       </div>
     </div>
 
+    <!-- Less common ways in. Opens by itself on a computer where a shared folder is already remembered. -->
+    <details class="paste-details" id="otherWays">
+    <summary>Other ways to add a sermon (shared folder, or paste the text)</summary>
     <!-- Shared folder: pick the folder the speaker saves PDFs into; the newest PDFs are listed -->
     <div class="folder-box" id="folderBox" style="margin-top:14px;">
       <div class="folder-head">
-        <strong>Or use the shared folder</strong>
+        <strong>Shared folder</strong>
         <span id="folderName" class="folder-name">(none chosen)</span>
         <button class="ghost small" type="button" id="folderPick">Choose shared folder&hellip;</button>
         <button class="ghost small" type="button" id="folderRefresh" style="display:none;">Refresh</button>
       </div>
-      <p class="folder-help">Choose it once. LAMP lists the PDFs from the most recent week, guesses AM and PM, and loads both with one click. Chrome remembers the folder.</p>
+      <p class="folder-help">Pick the folder where the speakers&rsquo; PDFs arrive. You only choose it once. LAMP then lists the newest PDFs so you can add them from here.</p>
       <div id="folderList"></div>
     </div>
 
     <details class="paste-details" id="pasteDetails">
-      <summary>Paste the outline text instead</summary>
-      <p class="folder-help" style="margin:0 0 8px;">Use this only if there is no PDF. Text from a loaded PDF appears here too, and you can edit it, then click Parse outline.</p>
+      <summary>Paste the outline text</summary>
+      <p class="folder-help" style="margin:0 0 8px;">Use this only if there is no PDF. Text from a PDF you added appears here too. You can edit it, then click the button below. That starts the slides over, so do it before fixing slides in step 2.</p>
       <textarea id="rawInput" placeholder='AM: &quot;Stay the Course&quot; (2 Timothy 3:14-4:8)
 
 I. The Reasons to Continue (3:14)
@@ -993,50 +1035,56 @@ B. Because of the Message (3:15-4:2)
            rebuilt from the e-mail's list formatting. Empty otherwise. -->
       <div id="pasteNote" style="display:none; margin-top:10px; font-size:13px; color:var(--success);"></div>
       <div class="row" style="margin-top:12px;">
-        <button class="primary" id="parseBtn">Parse outline</button>
+        <button class="primary" id="parseBtn">Make slides from this text</button>
       </div>
     </details>
-    <!-- Training aid: loads a made-up outline so someone can try LAMP without a real sermon -->
-    <div class="sample-row">No sermon handy, or just learning? <button type="button" class="ghost small" id="sampleBtn">Try a sample outline</button></div>
+    </details><!-- /#otherWays -->
   </section>
 
   <!-- ======================= STEP 2: REVIEW ======================= -->
   <div class="step" id="step2">
     <div class="step-num" id="stepNum2">2</div>
     <div class="step-body">
-      <div class="step-title">Review the slides</div>
-      <!-- Tips fold behind one line so the slides sit higher on the page -->
-      <details class="tips" id="reviewTips"><summary>Tips for reviewing</summary>
+      <div class="step-title">Check the slides</div>
+      <p class="step-desc" style="margin-bottom:8px;">Read each slide the way the congregation will see it. <b>If a word is wrong, click in the box and fix it.</b> Click a picture to see it bigger. Everything else can usually stay as it is.</p>
+      <!-- Less common options fold behind one line so the slides sit higher on the page -->
+      <details class="tips" id="reviewTips"><summary>More options (point levels, line breaks, timing)</summary>
       <ul class="step-list">
-        <li>Check every slide, for both AM and PM.</li>
-        <li>Fix any text directly in its box.</li>
-        <li>If a point is at the wrong level, change its <b>Type</b> (Major / Sub / Third).</li>
+        <li>If a point is at the wrong level, change its <b>Level</b> (Main / Sub / Third).</li>
         <li>To force a line break, type <code>|</code> in the text.</li>
-        <li><b>On air</b> is how long the lower third stays up. LAMP suggests a time from the word count, with extra time when the point has a verse reference, so people can write it down. Type your own to change one slide.</li>
-        <li>Click a preview to enlarge it.</li>
-        <li>An edited row shows <b>reset to parsed text</b> to undo the edit.</li>
+        <li><b>Seconds</b> is how long the words stay on screen. LAMP suggests a time from the word count, with extra time when the point has a verse reference, so people can write it down. Type your own to change one slide.</li>
+        <li><b>Undo my changes</b> appears under a slide you have edited. It puts back the original words.</li>
       </ul>
-      </details>
+    <!-- Slide timing (moved here from the sidebar in 2026-12-22.1): how LAMP suggests each slide's on-air time. Locked to the recommended numbers
+         (fields grayed out) until someone deliberately unticks the box. Wired up in initTimingCard(). -->
+    <details class="sb-timing" id="timingCard">
+      <summary class="res-h">Slide timing <span class="tm-badge" id="tmBadge">Recommended</span></summary>
+      <label class="tm-lock"><input type="checkbox" id="tmUseRec" checked> Use recommended timing</label>
+      <p class="tm-help" id="tmHelp"></p>
+      <div class="tm-grid" id="tmGrid"></div>
+      <button type="button" class="ghost small" id="tmReset" hidden>Back to recommended</button>
+    </details>
       <p class="step-desc cam-row" style="margin-top:6px;">
         <span>Preview over a camera shot:</span>
         <button type="button" class="ghost small" id="camBtn" title="Use a screenshot of a real camera frame. It only appears behind the previews here; it is never saved into your PNGs.">Choose image&hellip;</button>
         <button type="button" class="ghost small" id="camClear" style="display:none;">Clear</button>
-        <span class="hint-pipe">Preview only, never saved into the PNGs.</span>
+        <span class="hint-pipe">Only for looking. It is never saved into the slides.</span>
         <input type="file" id="camFile" accept="image/*" style="display:none;">
       </p>
+      </details>
     </div>
   </div>
   <!-- Populated by renderReviewPanel(); empty until Parse is clicked. -->
   <section class="panel" id="reviewPanel">
-    <div class="empty-note">Load a sermon PDF above and the slides will appear here.</div>
+    <div class="empty-note">Your slides will appear here after step 1.</div>
   </section>
 
   <!-- ======================= STEP 3: SAVE ======================= -->
   <div class="step" id="step3">
     <div class="step-num" id="stepNum3">3</div>
     <div class="step-body">
-      <div class="step-title">Build this week&rsquo;s files</div>
-      <p class="step-desc">Check where to save and what to create, then click <b>Export</b> once (<span id="exportWhere">in the sidebar</span>). Everything goes into one dated folder: <code>[date]/AM/</code> and <code>[date]/PM/</code>.</p>
+      <div class="step-title">Create the files</div>
+      <p class="step-desc">Check that the date is the Sunday you are getting ready for. Then click <b>Create this week&rsquo;s files</b> <span id="exportWhere">on the left</span>. LAMP saves everything in one folder for that date.</p>
     </div>
   </div>
   <section class="panel" id="generatePanel">
@@ -1045,13 +1093,13 @@ B. Because of the Message (3:15-4:2)
     <div class="ready-row" id="readyRow">
       <span class="ok">&#10003; Setup ready</span>
       <span>Save to <b id="readyFolder"></b> / <input type="date" id="readyDate" aria-label="Folder date"></span>
-      <span class="ready-parts">Lower-third slides always; ATEM package below.</span>
       <button type="button" class="link-btn" id="readyChange">Change folders&hellip;</button>
     </div>
     <!-- Where and when: set once here; everything below is saved to this folder/date -->
     <div class="sub-sec where-box">
+      <span class="lead-tag">For the media lead, one time only</span>
       <h3 class="sub-h">Where to save</h3>
-      <p class="sub-desc">Choose these first. Both parts below go into <code>[date]/AM/</code> and <code>[date]/PM/</code> inside the output folder.</p>
+      <p class="sub-desc">Choose the folder where LAMP saves every week&rsquo;s files. Directors: if this has not been done, ask the media lead.</p>
       <div class="where-grid">
         <div>
           <label class="field-label">Output folder</label>
@@ -1068,50 +1116,66 @@ B. Because of the Message (3:15-4:2)
     </div>
     <!-- Part A: the lower-third images -->
     <div class="sub-sec part-a">
-      <h3 class="sub-h"><span class="sub-badge">A</span> Lower-third slides</h3>
-      <p class="sub-desc">One 1920&times;1080 transparent image per slide, for DSK 2. Always created.</p>
+      <h3 class="sub-h"><span class="sub-badge">A</span> Slide pictures</h3>
+      <p class="sub-desc">One see-through 1920&times;1080 picture per slide. Always created.</p>
     </div>
     <!-- ATEM restore package: macros + stills laid out for File > Restore in ATEM Software Control -->
     <div class="sub-sec atem-box">
-      <h3 class="sub-h"><span class="sub-badge">B</span> ATEM restore package</h3>
-      <p class="sub-desc">Macros and stills for ATEM Software Control. Optional.</p>
-      <label class="check"><input type="checkbox" id="atemOn" checked> Create the ATEM restore package (macros + stills)</label>
+      <h3 class="sub-h"><span class="sub-badge">B</span> Switcher file</h3>
+      <p class="sub-desc">Puts this week&rsquo;s slides and buttons on the switcher.</p>
+      <label class="check"><input type="checkbox" id="atemOn" checked> Also make the switcher file (leave this ticked)</label>
       <div class="atem-status" id="atemStatus"></div>
       <!-- Shown only when no baseline is saved: explains what to pick, with one button to pick it -->
       <div class="setup-help" id="atemSetupBtn">
+        <span class="lead-tag">For the media lead, one time only</span>
         <div class="setup-help-h">One-time setup needed</div>
-        <p>LAMP needs a copy of what is on the switcher now, so the package keeps your other macros and stills. That copy is an <b>ATEM export folder</b>. You only make it once.</p>
+        <p>LAMP needs a <b>switcher copy</b>: a folder holding what is on the switcher now, so your other macros and stills are kept. You only make it once. Directors: if this has not been done, ask the media lead.</p>
         <ol>
           <li>In ATEM Software Control choose <b>File &rarr; Save As&hellip;</b>, tick <b>Media Pool</b> and <b>Macros</b>, and save into a <b>new, empty folder</b> (for example &ldquo;ATEM Baseline&rdquo;).</li>
           <li>Click the button below and choose that folder. It should contain one <b>.xml</b> file and an <b>ATEM Media Pool</b> folder.</li>
         </ol>
-        <button type="button" class="atem-setup-btn" id="atemSetupGo">Choose the ATEM export folder&hellip;</button>
+        <button type="button" class="atem-setup-btn" id="atemSetupGo">Choose the switcher copy folder&hellip;</button>
       </div>
-      <div class="save-hint" style="margin-left:26px;">Made automatically each time you export. Then restore it in ATEM Software Control (File &rarr; Restore) with every section ticked: it also resets the switcher to the standard Sunday settings, so no separate standard import is needed.</div>
-      <div class="save-hint" style="margin-left:26px; margin-top:8px;">After a restore on a weeknight, run through the rehearsal checklist in <a href="#resources" id="toResources">Resources</a>.</div>
+      <div class="save-hint" style="margin-left:26px;">Made each time you create the files. Step 4 shows how to load it. Loading it also resets the switcher to the standard Sunday settings, so no separate standard file is needed.</div>
+      <div class="save-hint" style="margin-left:26px; margin-top:8px;">To test on a weeknight, use the rehearsal checklist in <a href="#resources" id="toResources">Help and printouts</a>.</div>
       <!-- Shown only after setup is done, collapsed: a way to change the baseline later (rarely needed) -->
       <details class="setup" id="atemSetup">
-        <summary><span class="setup-title">Change the ATEM export folder</span><span class="setup-tag">Not needed week to week</span></summary>
+        <summary><span class="setup-title">Change the switcher copy folder</span><span class="setup-tag">Not needed week to week</span></summary>
         <div class="setup-body" id="atemRow">
           <div class="atem-row" style="margin-left:0; margin-top:10px;">
-            <span>ATEM export folder:</span>
+            <span>Switcher copy folder:</span>
             <span class="fname" id="atemBaselineName">(not chosen)</span>
             <button class="ghost small" type="button" id="atemBaselinePick">Choose folder&hellip;</button>
           </div>
-          <p>Only needed after someone adds a still in slot 29+, a clip, or the prayer image to the switcher. Make a new export (ATEM: File &rarr; Save As, with Media Pool and Macros ticked) in a new, empty folder, then choose that folder here.</p>
+          <p>Only needed after someone adds a still in slot 29+, a clip, or the prayer image to the switcher. Make a new copy (ATEM: File &rarr; Save As, with Media Pool and Macros ticked) in a new, empty folder, then choose that folder here.</p>
         </div>
       </details>
     </div>
     <!-- One save button covers both parts -->
     <div class="save-bar">
       <span id="genSummary">No slides yet.</span>
-      <button class="cta" id="generateBtn" disabled>Export</button>
+      <button class="cta" id="generateBtn" disabled>Create this week&rsquo;s files</button>
     </div>
-    <!-- Progress / success / error messages appear here while saving. -->
-    <div class="log" id="genLog" style="display:none;"></div>
     <!-- Filled in by showDonePanel() after a successful save -->
     <div class="done-panel" id="donePanel" style="display:none;"></div>
+    <!-- Warnings from the last run, always in plain sight (filled in by logLine) -->
+    <div class="lead-notes" id="leadNotes" style="display:none;"><b>Please tell the media lead:</b><ul id="leadNotesList"></ul></div>
+    <!-- Every file written, plus errors. Folded away unless something went wrong (logLine opens it on an error). -->
+    <details class="log-box" id="logBox" style="display:none;"><summary>Details for the media lead</summary>
+      <div class="log" id="genLog" style="display:none;"></div>
+    </details>
   </section>
+
+  <!-- ======================= STEP 4: LOAD INTO THE SWITCHER ======================= -->
+  <!-- The clicks in ATEM Software Control, with this week's real folder and file names. Written by renderStep4(). -->
+  <div class="step" id="step4">
+    <div class="step-num" id="stepNum4">4</div>
+    <div class="step-body">
+      <div class="step-title">Load into the switcher</div>
+      <p class="step-desc" id="step4Desc"></p>
+    </div>
+  </div>
+  <section class="panel" id="step4Panel"></section>
 
 </div><!-- /.wrap -->
 </div><!-- /.app-shell -->
@@ -1136,10 +1200,10 @@ B. Because of the Message (3:15-4:2)
 
 <!-- Generic confirm dialog (pre-save check). Filled in by askConfirm(). -->
 <dialog id="confirmDlg" class="lamp-dlg">
-  <div class="dlg-head" id="cdTitle">Before saving</div>
+  <div class="dlg-head" id="cdTitle">Before creating the files</div>
   <div class="dlg-body"><div id="cdIntro"></div><ul id="cdList"></ul></div>
   <div class="dlg-foot">
-    <button type="button" id="cdOk" class="primary">Save anyway</button>
+    <button type="button" id="cdOk" class="primary">Create anyway</button>
     <button type="button" id="cdCancel">Go back</button>
   </div>
 </dialog>
@@ -1377,7 +1441,8 @@ function parsePoints(bodyLines){
   // do the same thing here.
   let expectingMajor = 1;   // which major point number comes next (1, 2, 3...)
   let subIndex = 0;         // how many sub-points we've seen since the last major
-  let thirdIndex = 0;       // how many third-level (i., ii.) points since the last major/sub
+  let thirdIndex = 0;       // how many third-level (i., ii. or 1., 2.) points since the last major/sub
+  let majorIsRoman = false; // was the latest main point written I., II. (true) or 1., 2. (false)?
 
   for(const raw of bodyLines){
     const line = raw.trim();
@@ -1409,6 +1474,17 @@ function parsePoints(bodyLines){
     const isRoman = isRomanNumeralToken(upperTok);
     const isSingleLetter = /^[A-Z]$/.test(upperTok);
     const isDigits = /^\d+$/.test(token);
+
+    // Third level written as NUMBERS (1., 2., 3.) under a Roman-numeral outline:
+    //     II. The Choice  /  B. The choice needs to be specific.  /  1. It is an inevitable choice.
+    // Only when the main points are Roman numerals (in a sermon whose main points
+    // are 1., 2., 3. a number is always a main point) and only in order (1 first,
+    // then 2...). The number is kept as the label, so the slide matches the notes.
+    if(isDigits && majorIsRoman && parseInt(token, 10) === thirdIndex + 1){
+      thirdIndex += 1;
+      points.push({kind:'third', label: String(thirdIndex), text, reference});
+      continue;
+    }
 
     // --- Decide major vs. sub ---
     // Priority order:
@@ -1443,6 +1519,7 @@ function parsePoints(bodyLines){
       const num = isDigits ? parseInt(token, 10) : romanToInt(upperTok);
       const number = num > 0 ? num : points.filter(p=>p.kind==='major').length + 1;
       expectingMajor = number + 1;
+      majorIsRoman = !isDigits;     // decides how a later "1." is read (see third level above)
       subIndex = 0; thirdIndex = 0; // sub-point lettering restarts under each new major point
       // Label is always normalized to a proper Roman numeral for display,
       // regardless of whether the source used "I" or "1" — keeps the
@@ -1488,6 +1565,15 @@ function parsePoints(bodyLines){
 // this is a once-a-week, start-to-finish task.
 let slideState = { AM: [], PM: [] };
 
+// Where the director is in the four steps (2026-12-22.1). Declared here, early, because rendering reads them.
+let slidesChecked = false;   // true after "The slides look right"; any newly added sermon sets it back to false
+let practiceMode = false;    // true while the made-up sermon is loaded: files go to the Practice folder
+let step4Key = '';           // what step 4 is showing now (see renderStep4)
+const PRACTICE_FOLDER = 'Practice';              // sub-folder of the output folder that practice files go into
+const SAMPLE_TITLE = 'Sample Sermon Title';      // how LAMP recognizes the made-up sermon
+const SERVICE_WORD = { AM:'morning', PM:'evening' };
+let creating = false;        // true while files are being written, so the button can't be clicked twice
+
 // Every slide gets a unique id (independent of its position/counter) so we
 // can find "the same slide" again after the list is re-rendered — e.g. to
 // redraw just one thumbnail after an edit, or to reopen the zoom modal to
@@ -1508,6 +1594,14 @@ function formatReference(ref){
   if(vm) trimmed = vm[1].trim();
   if(/^\d/.test(trimmed)) return 'vs. ' + trimmed;
   return trimmed;
+}
+
+// The part of a third-level slide's counter after the dash. It follows the label on the slide:
+//   "1. It is an inevitable choice." -> "1"  (counter "02b-1", macro "Pt 2b-1")
+//   "i. ..." or anything else        -> "i"  (counter "02b-i", macro "Pt 2b-i")
+// n = the slide's position (1, 2, 3...) under its parent point.
+function thirdSuffix(n, fullText){
+  return /^\s*\d+\.\s/.test(fullText || '') ? String(n) : intToRoman(n).toLowerCase();
 }
 
 // Builds the ordered slide list for one service (AM or PM) from that
@@ -1531,11 +1625,11 @@ function buildSlidesForService(serviceData){
   let thirdCount = 0;
   for(const pt of serviceData.points){
     if(pt.kind === 'third'){
-      // Third level: counter is the parent's counter plus "-i", "-ii"... e.g. "02a-i"
+      // Third level: counter is the parent's counter plus "-i", "-ii"... or "-1", "-2"... e.g. "02a-i", "02b-1"
       thirdCount += 1;
       const parent = String(majorCount).padStart(2,'0') + (subCount ? String.fromCharCode(96+subCount) : '');
-      const counter = parent + '-' + intToRoman(thirdCount).toLowerCase();
       const full = `${pt.label}. ${pt.text}` + (pt.reference ? ` (${formatReference(pt.reference)})` : '');
+      const counter = parent + '-' + thirdSuffix(thirdCount, full);
       slides.push({ id:'r'+(rowIdCounter++), kind:'third', counter, fullText: full });
       continue;
     }
@@ -1789,7 +1883,7 @@ function renderReviewPanel(){
 
   const hasAny = slideState.AM.length || slideState.PM.length;
   if(!hasAny){
-    panel.innerHTML = '<div class="empty-note">Load a sermon PDF above (or try the sample in step 1) and the slides will appear here.</div>';
+    panel.innerHTML = '<div class="empty-note">Your slides will appear here after step 1.</div>';
     updateGenerateAvailability();
     return;
   }
@@ -1806,24 +1900,21 @@ function renderReviewPanel(){
     const heading = document.createElement('div');
     heading.className = 'service-heading';
     const titleSlide = slides.find(s => s.kind === 'title');
-    // Also shows which macro slots this service will use (and warns when it runs past page 1),
-    // plus a button that prints the one-page macro cheat sheet for the director.
-    const lastSlot = ATEM_MACRO_FIRST + slides.length - 1;
-    const overflowing = lastSlot > ATEM_MACRO_PAGE1_END;
+    // Plus a button that prints the one-page button list for the director. (Slot numbers are on that list, and in
+    // the tooltip of each button name; they left the heading in 2026-12-22.1.)
     heading.innerHTML = `<h3>${service}</h3><span class="svc-title">${titleSlide ? '"'+titleSlide.titleText+'" ('+titleSlide.refText+')' : ''}</span>`
-      + `<span class="slot-use${overflowing ? ' warn' : ''}">Macro slots ${ATEM_MACRO_FIRST}\u2013${lastSlot}${overflowing ? ' \u00B7 runs onto page 2' : ''}</span>`
-      + `<button type="button" class="ghost small cheat-btn">Print macro cheat sheet</button>`;
+      + `<button type="button" class="ghost small cheat-btn">Print button list</button>`;
     heading.querySelector('.cheat-btn').addEventListener('click', () => printCheatSheet(service));
     block.appendChild(heading);
 
     const table = document.createElement('table');
     table.className = 'slide-table';
     table.innerHTML = `<thead><tr>
-        <th style="width:84px;">Macro</th>
-        <th style="width:80px;">Type</th>
-        <th>Text</th>
-        <th style="width:84px;" title="How long the lower third stays on screen. Suggested from the word count (plus extra for a verse reference; see Slide timing in the sidebar); type a number to override.">On air (s)</th>
-        <th style="width:316px;">Preview</th>
+        <th style="width:84px;" title="The name of this slide's button on the switcher">Button</th>
+        <th style="width:80px;">Level</th>
+        <th>Words on screen</th>
+        <th style="width:84px;" title="How many seconds the words stay on screen. Suggested from the word count (plus extra for a verse reference; see Slide timing under More options); type a number to change it.">Seconds</th>
+        <th style="width:316px;">How it will look</th>
         <th style="width:30px;"></th>
       </tr></thead>`;
     const tbody = document.createElement('tbody');
@@ -1838,7 +1929,7 @@ function renderReviewPanel(){
       // slot = first weekly slot + the slide's position, exactly as buildAtemXml() assigns it.
       const tdMacro = document.createElement('td');
       const slot = ATEM_MACRO_FIRST + slideIdx;
-      tdMacro.innerHTML = `<span class="macro-pill">${atemMacroName(slide)}</span><div class="slot-note">slot ${slot}${slot > ATEM_MACRO_PAGE1_END ? ' (page 2)' : ''}</div>`;
+      tdMacro.innerHTML = `<span class="macro-pill" title="Macro slot ${slot}">${atemMacroName(slide)}</span>${slot > ATEM_MACRO_PAGE1_END ? '<div class="slot-note">page 2</div>' : ''}`;
       tr.appendChild(tdMacro);
 
       // --- Column: type (fixed "Title" label, or an editable dropdown) ---
@@ -1852,7 +1943,7 @@ function renderReviewPanel(){
       } else {
         const sel = document.createElement('select');
         sel.className = 'kind-select';
-        sel.innerHTML = `<option value="major">Major</option><option value="sub">Sub</option><option value="third">Third</option>`;
+        sel.innerHTML = `<option value="major">Main</option><option value="sub">Sub</option><option value="third">Third</option>`;
         sel.value = slide.kind;
         sel.addEventListener('change', () => { slide.kind = sel.value; renumberService(service); renderReviewPanel(); });
         tdKind.appendChild(sel);
@@ -1887,7 +1978,7 @@ function renderReviewPanel(){
       if(!slide.orig) slide.orig = { titleText: slide.titleText, refText: slide.refText, fullText: slide.fullText };
       const resetLink = document.createElement('button');
       resetLink.type = 'button'; resetLink.className = 'reset-link';
-      resetLink.textContent = '\u21BA reset to parsed text';
+      resetLink.textContent = '\u21BA undo my changes';
       const isEdited = () => slide.kind === 'title'
         ? (slide.titleText !== slide.orig.titleText || slide.refText !== slide.orig.refText)
         : slide.fullText !== slide.orig.fullText;
@@ -1979,6 +2070,17 @@ function renderReviewPanel(){
     panel.appendChild(block);
   }
 
+  // One button for the whole step. Step 2 only counts as done when a person says the slides are right.
+  const foot = document.createElement('div');
+  foot.className = 'step-done';
+  foot.innerHTML = `<button type="button" id="slidesOkBtn" class="primary${slidesChecked ? ' is-done' : ''}">${slidesChecked ? '\u2713 Slides checked' : 'The slides look right'}</button>`;
+  foot.firstChild.addEventListener('click', () => {
+    slidesChecked = true;
+    renderReviewPanel();
+    document.getElementById('step3').scrollIntoView({ behavior:'smooth', block:'start' });
+  });
+  panel.appendChild(foot);
+
   drawAllThumbs();
   fitAllTextBoxes();          // size each text box to its text now that the table is on the page
   updateGenerateAvailability();
@@ -2018,7 +2120,7 @@ function renumberService(service){
     if(slide.kind === 'title'){ slide.counter = '00'; continue; }
     if(slide.kind === 'third'){
       thirdCount += 1;
-      slide.counter = String(majorCount).padStart(2,'0') + (subCount ? String.fromCharCode(96+subCount) : '') + '-' + intToRoman(thirdCount).toLowerCase();
+      slide.counter = String(majorCount).padStart(2,'0') + (subCount ? String.fromCharCode(96+subCount) : '') + '-' + thirdSuffix(thirdCount, slide.fullText);
       continue;
     }
     thirdCount = 0;
@@ -2066,25 +2168,11 @@ function updateGenerateAvailability(){
   const total = slideState.AM.length + slideState.PM.length;
   const btn = document.getElementById('generateBtn');
   const summary = document.getElementById('genSummary');
-  btn.disabled = total === 0;
-  if(total === 0){
-    summary.textContent = 'No slides yet.';
-  } else {
-    const parts = [];
-    if(slideState.AM.length) parts.push(`${slideState.AM.length} AM slide${slideState.AM.length===1?'':'s'}`);
-    if(slideState.PM.length) parts.push(`${slideState.PM.length} PM slide${slideState.PM.length===1?'':'s'}`);
-    summary.textContent = parts.join('  +  ');
-    const atemOn = document.getElementById('atemOn');
-    if(atemOn && atemOn.checked){
-      const over = ['AM','PM'].filter(s => slideState[s].length > ATEM_STILL_LIMIT);
-      const info = ['AM','PM'].filter(s => slideState[s].length).map(s => {
-        const n = slideState[s].length;
-        return `${s}: stills 0\u2013${n-1}, macros ${ATEM_MACRO_FIRST}\u2013${ATEM_MACRO_FIRST+n-1}` + (n > 20 - ATEM_MACRO_FIRST ? ' (runs onto macro page 2)' : '');
-      });
-      summary.textContent += '  \u00B7  ' + info.join('  \u00B7  ');
-      if(over.length) summary.textContent += `  \u00B7  ${over.join('/')} has more than ${ATEM_STILL_LIMIT} slides: no ATEM package can be made`;
-    }
-  }
+  btn.disabled = total === 0 || !slidesChecked || creating;   // step 2 comes first: see "The slides look right"
+  // The counts are in the step list; this line only speaks up when a service is too long for the switcher.
+  const atemOn = document.getElementById('atemOn');
+  const over = atemOn && atemOn.checked ? ['AM','PM'].filter(s => slideState[s].length > ATEM_STILL_LIMIT) : [];
+  summary.textContent = over.length ? `${over.join(' and ')} has more than ${ATEM_STILL_LIMIT} slides, so no switcher file can be made for it.` : '';
   updateLoadedSummary();   // step 1 one-line summary (layout helpers section)
   updateSidebar();         // sidebar step statuses
 }
@@ -2181,6 +2269,7 @@ document.addEventListener('keydown', (e) => {
    regenerate the labels from the nesting:
        top-level list item    ->  I.  II.  III. ...   (major points)
        nested list item       ->  A.  B.  C.   ...    (sub-points)
+       nested one level more  ->  1.  2.  3.   ...    (third level)
    Lines that are not list items (e.g. the  AM: "Title" (Reference)  line)
    pass through unchanged. If the clipboard has no HTML, or the HTML has no
    lists, we do nothing and the browser's normal paste happens, so pasting
@@ -2202,7 +2291,8 @@ function letterFor(n){ return String.fromCharCode(64 + ((n - 1) % 26) + 1); }
 
 // Builds the label text for a list item at a given 0-based nesting depth.
 function labelFor(depth, n){
-  return (depth === 0 ? intToRoman(n) : letterFor(n)) + '. ';
+  if(depth === 0) return intToRoman(n) + '. ';             // main points: I., II.
+  return (depth === 1 ? letterFor(n) : String(n)) + '. ';  // sub-points: A., B.   third level: 1., 2.
 }
 
 // True if a line already begins with its own marker, e.g. "I. ", "B. ", "2. ".
@@ -2339,6 +2429,7 @@ function htmlToOutlineText(html){
    START WITH BOLD TEXT shaped like an outline label:
        I. A Profile of the Author (1a)        <- main point  (Roman numeral)
        A. They are Strangers – He refers...   <- sub-point   (capital letter)
+       1. It is an immediate choice. How...   <- third level (number, or i., ii.)
    Only the bold part is the slide text. Whatever follows in regular type (the
    explanation after the dash) is ignored, except a "(verse reference)" that
    sits right after the bold title, which is kept.
@@ -2370,8 +2461,8 @@ const BOLD_FONT_RE = /bold|black|heavy|demi/i;
 // Group 1 = the label, group 2 = the text after it.
 const OUTLINE_LABEL_RE = /^([IVXLCDM]+|[ivxlcdm]+|[A-Z])\.(?:\s+(.*))?$/;
 // Some speakers number their main points 1., 2., 3. instead of I., II., III. (and have no sub-points).
-// Used ONLY when the PDF has no Roman-numeral main points at all, so a numbered list inside a
-// normal outline is never mistaken for a main point.
+// They count as main points ONLY when the PDF has no Roman-numeral main points at all. In a normal
+// I. / A. outline, bold numbers are the third level (1., 2., 3. under a sub-point) instead.
 const NUMBER_LABEL_RE = /^(\d{1,2})\.(?:\s+(.*))?$/;
 
 // A scripture reference line such as "1 Peter 1:1-2", "2 Timothy 3:14-4:8", "Psalm 23".
@@ -2624,7 +2715,7 @@ function buildOutlineFromLines(lines, filename){
 
   for(let k = idx; k < lines.length; k++){
     const ln = lines[k];
-    const m = ln.boldText.match(OUTLINE_LABEL_RE) || (numberedMode ? ln.boldText.match(NUMBER_LABEL_RE) : null);
+    const m = ln.boldText.match(OUTLINE_LABEL_RE) || ln.boldText.match(NUMBER_LABEL_RE);
     if(!m) continue;                                  // not a point: ordinary text, "INTRO:", emphasis...
 
     const label = m[1];
@@ -2643,7 +2734,7 @@ function buildOutlineFromLines(lines, filename){
       while(k + 1 < lines.length){
         const nx = lines[k + 1];
         const close = nx.page === ln.page && (ln.y - nx.y) <= ln.h * 1.9;
-        const notALabel = !OUTLINE_LABEL_RE.test(nx.boldText);
+        const notALabel = !OUTLINE_LABEL_RE.test(nx.boldText) && !NUMBER_LABEL_RE.test(nx.boldText);   // the next point is never swallowed as a wrapped title
         if(close && nx.allBold && notALabel && nx.x >= ln.x - 3){
           text += ' ' + nx.fullText; k++;
         } else if(close && reachedRightEdge && nx.boldText && notALabel && /^[A-Za-z0-9"'\u201C\u2018(]/.test(nx.boldText) && nx.x >= ln.x - 3){
@@ -2661,7 +2752,14 @@ function buildOutlineFromLines(lines, filename){
     if(lead && !/[.!?]$/.test(text)) text += lead;                  // keep the sentence's own period
 
     const isNumberLabel = /^\d+$/.test(label);
-    const level = isNumberLabel ? 'major' : classifyLabel(label, ln.x, st);
+    // A number is a main point in a numbered outline, otherwise third level under the current point.
+    const level = isNumberLabel ? (numberedMode ? 'major' : 'third') : classifyLabel(label, ln.x, st);
+    // Third-level numbers must run 1, 2, 3... under their point. One that doesn't is left out, but
+    // never silently: the person gets a warning naming it.
+    if(level === 'third' && isNumberLabel && (st.majors === 0 || parseInt(label, 10) !== thirdIdx + 1)){
+      notes.push({ cls:'warn', text:`Skipped a bold numbered line that is out of order: "${label}. ${text}". If it belongs on screen, use "+ Add a point" in step 2.` });
+      continue;
+    }
     if(level === 'major'){
       st.majors++; st.subs = 0; thirdIdx = 0;
       st.nextMajor = isNumberLabel ? parseInt(label, 10) + 1 : romanToInt(label.toUpperCase()) + 1;
@@ -2673,8 +2771,8 @@ function buildOutlineFromLines(lines, filename){
       subs++;
       points.push(`${label}. ${text}${ref ? ` (${ref})` : ''}`);
     } else {
-      third++; thirdIdx++;                            // lowercase i., ii... so the parser knows the level
-      points.push(`${intToRoman(thirdIdx).toLowerCase()}. ${text}${ref ? ` (${ref})` : ''}`);
+      third++; thirdIdx++;                            // 1., 2... stay numbers; numerals become lowercase i., ii... so the parser knows the level
+      points.push(`${isNumberLabel ? label : intToRoman(thirdIdx).toLowerCase()}. ${text}${ref ? ` (${ref})` : ''}`);
     }
   }
 
@@ -2738,6 +2836,8 @@ async function importPdf(file, service){
       return;
     }
 
+    if(practiceMode) stopPractice();          // a real sermon never mixes with the made-up one
+    slidesChecked = false;                    // new slides need reading
     const block = `${service}: "${out.title}" (${out.reference})\n\n${out.points.join('\n')}\n`;
     const ta = document.getElementById('rawInput');
     ta.value = replaceServiceBlock(ta.value, service, block);
@@ -2745,9 +2845,7 @@ async function importPdf(file, service){
     // Refresh only this service's slides; the other service keeps any edits.
     const services = parseOutline(ta.value);
     slideState[service] = buildSlidesForService(services[service]);
-    document.getElementById('stepNum1').classList.add('done');
-    document.getElementById('stepNum2').classList.add('done');
-    renderReviewPanel();
+    renderReviewPanel();                      // also updates the step circles (updateSidebar)
 
     const summary = `✓ "${out.title}"${out.reference ? ' (' + out.reference + ')' : ''}: ${out.majors} main point${out.majors === 1 ? '' : 's'}, ${out.subs} sub-point${out.subs === 1 ? '' : 's'}${out.third ? ', ' + out.third + ' third-level' : ''}.`;
     setPdfStatus(service, [{ cls:'ok', text: summary }, ...out.notes]);
@@ -2875,7 +2973,7 @@ function planWeek(files){
       const head = document.createElement('div'); head.className = 'folder-help'; head.style.marginBottom = '6px';
       head.textContent = plan.thisWeek.length === 1
         ? 'Only one new PDF this week. It is set to AM; change it to PM if it is the evening manuscript.'
-        : 'PDFs from the most recent week. Check each one is set to AM or PM, then click Load selected.';
+        : 'PDFs from the most recent week. Check each one is set to AM or PM, then click Add these sermons.';
       list.appendChild(head);
       const selects = [];
       plan.thisWeek.forEach((p) => {
@@ -2888,7 +2986,7 @@ function planWeek(files){
         row.append(n, dt, sel); list.appendChild(row);
         selects.push({ sel, key: p.name + '|' + p.when });
       });
-      const go = document.createElement('button'); go.type = 'button'; go.className = 'primary small'; go.textContent = 'Load selected';
+      const go = document.createElement('button'); go.type = 'button'; go.className = 'primary small'; go.textContent = 'Add these sermons';
       go.style.marginTop = '10px';
       go.addEventListener('click', async () => {
         const chosen = selects.filter(s => s.sel.value).map(s => ({ svc: s.sel.value, file: byKey.get(s.key).file }));
@@ -2913,7 +3011,7 @@ function planWeek(files){
           const dt = document.createElement('span'); dt.className = 'fdate'; dt.textContent = fmt(p.when);
           row.append(n, dt);
           for(const svc of ['AM', 'PM']){
-            const b = document.createElement('button'); b.type = 'button'; b.className = 'ghost small'; b.textContent = 'Load as ' + svc;
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'ghost small'; b.textContent = 'Add as ' + svc;
             b.addEventListener('click', () => importPdf(byKey.get(p.name + '|' + p.when).file, svc));
             row.appendChild(b);
           }
@@ -2948,7 +3046,7 @@ function planWeek(files){
   $('folderRefresh').addEventListener('click', refresh);
 
   // On page load, remind the user a folder is remembered.
-  loadHandle().then(h => { if(h){ $('folderName').textContent = h.name + ' (click "Reconnect shared folder")'; $('folderPick').textContent = 'Reconnect shared folder'; } });
+  loadHandle().then(h => { if(h){ $('folderName').textContent = h.name; $('folderPick').textContent = 'Show the newest PDFs'; $('otherWays').open = true; } });
   // A different folder can still be chosen: shift-less simple route = clear via the picker button text below.
   const change = document.createElement('button'); change.type = 'button'; change.className = 'ghost small'; change.textContent = 'Change shared folder'; change.style.display = 'none';
   $('folderRefresh').after(change);
@@ -2974,8 +3072,8 @@ document.getElementById('parseBtn').addEventListener('click', () => {
   slideState.AM = buildSlidesForService(services.AM);
   slideState.PM = buildSlidesForService(services.PM);
 
-  document.getElementById('stepNum1').classList.add('done');
-  document.getElementById('stepNum2').classList.add('done');
+  slidesChecked = false;                      // new slides need reading
+  practiceMode = raw.includes(SAMPLE_TITLE);  // still the made-up sermon? then keep it out of Sunday's folder
 
   if(!services.AM && !services.PM){
     alert('No "AM:" or "PM:" header line was found (format expected: AM: "Title" (Reference)). Check the pasted text and try again.');
@@ -3019,8 +3117,14 @@ document.getElementById('parseBtn').addEventListener('click', () => {
 
 // Appends one line to the on-screen progress log (Step 3's dark log box).
 function logLine(msg, cls){
-  const log = document.getElementById('genLog');
-  log.style.display = 'block';
+  const log = document.getElementById('genLog'), box = document.getElementById('logBox');
+  log.style.display = 'block'; box.style.display = '';
+  if(cls === 'err') box.open = true;            // errors are never left folded away
+  if(cls === 'warn'){                           // warnings are repeated in plain sight above the fold
+    const li = document.createElement('li'); li.textContent = msg;
+    document.getElementById('leadNotesList').appendChild(li);
+    document.getElementById('leadNotes').style.display = '';
+  }
   const span = document.createElement('div');
   if(cls) span.className = cls; // 'ok' (green) or 'err' (red) — see .log CSS
   span.textContent = msg;
@@ -3093,7 +3197,7 @@ function filenameFor(slide){
    LAMP SETTINGS  (the only place switcher facts live: change them here, nowhere else)
    Everything below is used by the macro writer; nothing is hard-coded elsewhere.
    ---------------------------------------------------------------------------- */
-const LAMP_BUILD = '2026-12-13.2';          // shown beside the version badge so you can tell which copy is deployed
+const LAMP_BUILD = '2026-12-22.1';          // shown beside the version badge so you can tell which copy is deployed
 const LAMP_CONFIG = {
   // Names ATEM uses for inputs inside macros (verified against a recorded export).
   // Camera N = the input's number on the switcher (Computer 1 is input 1).
@@ -3584,7 +3688,7 @@ function atemAttrs(el){ return Array.from(el.attributes).map(a => `${a.name}="${
 // Reads the baseline export's XML text into plain data.
 function parseAtemBaseline(xmlText){
   const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
-  if(doc.querySelector('parsererror')) throw new Error('The baseline XML could not be read.');
+  if(doc.querySelector('parsererror')) throw new Error('The switcher copy could not be read.');
   const root = doc.documentElement;
   const macros = new Map();
   doc.querySelectorAll('MacroPool > Macro').forEach(m => {
@@ -3623,12 +3727,13 @@ function atemIsPlaceholderMacro(m){
        counter "01"     -> "Pt 1"        (leading zero dropped)
        counter "01a"    -> "Pt 1a"
        counter "02a-i"  -> "Pt 2a-i"
+       counter "02b-1"  -> "Pt 2b-1"
    Anything unexpected falls back to the raw counter so a macro is never unnamed.
    (File names on disk still use the 00/01/01a counters.)
    ---------------------------------------------------------------------------- */
 function atemMacroName(slide){
   if(slide.kind === 'title' || slide.counter === '00') return 'Title';
-  const m = /^(\d+)([a-z]?)(?:-([ivx]+))?$/.exec(slide.counter || '');
+  const m = /^(\d+)([a-z]?)(?:-([ivx]+|\d+))?$/.exec(slide.counter || '');
   if(!m) return slide.counter || '-';
   return 'Pt ' + String(parseInt(m[1], 10)) + m[2] + (m[3] ? '-' + m[3] : '');
 }
@@ -3806,12 +3911,12 @@ async function atemWriteFile(dirHandle, path, blob){
 
 // Finds + parses the baseline XML inside the chosen folder (newest .xml if several).
 async function loadAtemBaseline(){
-  if(!atemBaselineHandle){ setupBlocked = true; updateSetupUI(); logLine('One-time setup is needed first: follow the \u201COne-time setup needed\u201D steps in the ATEM section and choose the ATEM export folder, or untick \u201CAlso create the ATEM restore package\u201D.', 'err');
+  if(!atemBaselineHandle){ setupBlocked = true; updateSetupUI(); logLine('One-time setup is needed first: ask the media lead to follow the \u201COne-time setup needed\u201D steps in step 3, or untick \u201CAlso make the switcher file\u201D.', 'err');
     const d = document.getElementById('atemSetupBtn'); if(d){ d.scrollIntoView({ block:'center' }); }
     return null; }
   let p = await atemBaselineHandle.queryPermission({ mode:'read' });
   if(p !== 'granted') p = await atemBaselineHandle.requestPermission({ mode:'read' });
-  if(p !== 'granted'){ logLine('Permission to read the ATEM baseline folder was not given.', 'err'); return null; }
+  if(p !== 'granted'){ logLine('Chrome was not allowed to read the switcher copy folder. Click the button again and choose Allow.', 'err'); return null; }
   let best = null, xmlCount = 0;
   for await (const [name, h] of atemBaselineHandle.entries()){
     if(h.kind === 'file' && /\.xml$/i.test(name)){
@@ -3820,12 +3925,12 @@ async function loadAtemBaseline(){
       if(!best || f.lastModified > best.f.lastModified) best = { f, name };
     }
   }
-  if(!best){ logLine('No ATEM export (.xml) found in the baseline folder.', 'err'); return null; }
+  if(!best){ logLine('The switcher copy folder has no .xml file in it. Make a new switcher copy (step 3, Change folders).', 'err'); return null; }
   const base = parseAtemBaseline(await best.f.text());
   base.fileName = best.name;
   // The standard settings only fit the switcher model they were saved from; say so if the baseline is a different model.
-  if(base.product !== LAMP_STANDARD_SETUP.product) logLine(`The baseline export is from "${base.product}", but LAMP's standard settings are for "${LAMP_STANDARD_SETUP.product}". Check the switcher model before you restore.`, 'warn');
-  if(xmlCount > 1) logLine(`The baseline folder holds ${xmlCount} ATEM exports (.xml). LAMP is using the newest: ${best.name}. A baseline folder should hold exactly one export.`, 'warn');
+  if(base.product !== LAMP_STANDARD_SETUP.product) logLine(`The switcher copy is from "${base.product}", but LAMP's standard settings are for "${LAMP_STANDARD_SETUP.product}". Check the switcher model before you restore.`, 'warn');
+  if(xmlCount > 1) logLine(`The switcher copy folder holds ${xmlCount} .xml files. LAMP is using the newest: ${best.name}. The folder should hold exactly one.`, 'warn');
 
   // Vet the carried-over media: a file the XML mentions but the folder lacks is skipped (with a warning)
   // instead of failing the whole ATEM package. A clip with any missing frame is left out entirely.
@@ -3840,11 +3945,11 @@ async function loadAtemBaseline(){
     if(bad.length){ missing.push(...bad); } else clips.push(c);
   }
   base.keptStills = stills; base.clips = clips; base.missing = missing;
-  if(missing.length) logLine(`${missing.length} file(s) named in the baseline export were not found in the folder and were left out: ${missing.slice(0,4).join(', ')}${missing.length > 4 ? ', ...' : ''}. Re-export from ATEM into an empty folder to fix this.`, 'warn');
+  if(missing.length) logLine(`${missing.length} file(s) named in the switcher copy were not found in its folder and were left out: ${missing.slice(0,4).join(', ')}${missing.length > 4 ? ', ...' : ''}. Make a new switcher copy in an empty folder to fix this.`, 'warn');
 
   // Is the prayer image there? (Prayer would show nothing without it.)
   const hasPrayer = base.keptStills.some(st => /\bindex="(\d+)"/.exec(st.attrs) && parseInt(/\bindex="(\d+)"/.exec(st.attrs)[1], 10) === LAMP_CONFIG.prayerStill);
-  if(!hasPrayer) logLine(`No still was found at slot ${LAMP_CONFIG.prayerStill + 1} in the baseline, so the Prayer macro will show nothing. Upload the prayer image to that slot in ATEM and export again.`, 'warn');
+  if(!hasPrayer) logLine(`The prayer image is missing from the switcher copy, so the Prayer button will show nothing. Upload the image to media slot ${LAMP_CONFIG.prayerStill + 1} in ATEM, then make a new switcher copy.`, 'warn');
   return base;
 }
 
@@ -3860,7 +3965,7 @@ async function writeAtemPackage(svcHandle, service, dateVal, slides, pngs, base)
     await atemWriteFile(atemDir, path, await atemReadBaselineFile(atemBaselineHandle, path));
   }
   // 3. the XML
-  const xmlName = `LAMP ${dateVal} ${service}.xml`;
+  const xmlName = switcherFileName(dateVal, service, practiceMode);
   await atemWriteFile(atemDir, xmlName, new Blob([buildAtemXml(base, slides, stillNames)], { type:'application/xml' }));
   return `${service}/ATEM/${xmlName}  (stills 0\u2013${slides.length-1}, macros ${ATEM_MACRO_FIRST}\u2013${ATEM_MACRO_FIRST+slides.length-1}, ${carried.length} carried file${carried.length===1?'':'s'})`;
 }
@@ -3875,12 +3980,12 @@ async function writeAtemPackage(svcHandle, service, dateVal, slides, pngs, base)
   // Status line: shows at a glance whether anything needs doing. Before setup: one big button. After: a collapsed "Change" box.
   window.updateAtemStatus = function(){
     const ready = !!atemBaselineHandle;
-    if(!on.checked){ statusEl.className = 'atem-status'; statusEl.textContent = 'Not creating the ATEM package this time.'; setup.style.display = 'none'; setupBtn.style.display = 'none'; if(window.updateSetupUI) window.updateSetupUI(); return; }
+    if(!on.checked){ statusEl.className = 'atem-status'; statusEl.textContent = 'Not making the switcher file this time.'; setup.style.display = 'none'; setupBtn.style.display = 'none'; if(window.updateSetupUI) window.updateSetupUI(); return; }
     setupBtn.style.display = ready ? 'none' : '';
     setup.style.display = ready ? '' : 'none';
     statusEl.className = 'atem-status' + (ready ? ' ok' : '');
     if(window.updateSetupUI) window.updateSetupUI();
-    statusEl.textContent = ready ? '\u2713 Ready. Using the saved ATEM export (' + atemBaselineHandle.name + '). Nothing to choose.' : '';
+    statusEl.textContent = ready ? '\u2713 Ready. Using the saved switcher copy (' + atemBaselineHandle.name + '). Nothing to choose.' : '';
   };
   on.addEventListener('change', () => { window.updateAtemStatus(); updateGenerateAvailability(); });
   // Folder picker, shared by the setup button and the "Change" box.
@@ -3926,38 +4031,88 @@ paintOutput();
    and the compact Step 3 row. All of these only change what is shown; the
    load / parse / export code above is unchanged and still owns the data.
    ============================================================================ */
-var lastExport = null;          // set by showDonePanel(): { when: Date, where: 'Folder / date' }
+var lastExport = null;          // set by showDonePanel(): what was created, where, and what is already on the switcher (see step 4)
 var loaderOpenedByUser = false; // true after "Change..." in step 1, until the next load folds it again
 var step3Expanded = false;      // true after "Change folders..." in the compact step 3 row
 
-// Sidebar: one status line per step, green tick on finished steps, plus where Export will save.
-function updateSidebar(){
-  const stat1 = document.getElementById('sbStat1');
-  if(!stat1) return;                                  // sidebar not on the page yet (very early calls)
-  const am = slideState.AM.length, pm = slideState.PM.length;
-  const loaded = ['AM','PM'].filter(s => slideState[s].length);
-  stat1.textContent = loaded.length ? loaded.join(' + ') + ' loaded' : 'Nothing loaded yet';
-  document.getElementById('sbStat2').textContent = (am + pm)
-    ? `${am + pm} slide${am + pm === 1 ? '' : 's'}` + (am && pm ? ` (AM ${am}, PM ${pm})` : '')
-    : 'No slides yet';
-  document.getElementById('sbStat3').textContent = lastExport
-    ? 'Exported ' + lastExport.when.toLocaleTimeString(undefined, { hour:'numeric', minute:'2-digit' })
-    : 'Not exported yet';
-  document.getElementById('sbNum1').classList.toggle('done', loaded.length > 0);
-  document.getElementById('sbNum2').classList.toggle('done', am + pm > 0);
-  document.getElementById('sbNum3').classList.toggle('done', !!lastExport);
-  document.getElementById('sbNum1').textContent = loaded.length ? '✓' : '1';
-  document.getElementById('sbNum2').textContent = am + pm ? '✓' : '2';
-  document.getElementById('sbNum3').textContent = lastExport ? '✓' : '3';
-  // "Lower Thirds / 2026-12-13 · ATEM package on" under the setup pill
-  const date = (document.getElementById('serviceDate') || {}).value || 'undated';
-  const atemOn = document.getElementById('atemOn');
-  document.getElementById('sbWhere').textContent =
-    (outputHandle ? outputHandle.name + ' / ' + date : 'Output folder not chosen yet')
-    + ' · ATEM package ' + (atemOn && atemOn.checked ? 'on' : 'off');
-  const folder = document.getElementById('readyFolder');
-  if(folder) folder.textContent = outputHandle ? outputHandle.name : '';
+// A fingerprint of everything that ends up in the files. If it differs from the one saved at the last run,
+// the files on disk are out of date and the director is told to create them again.
+function filesSignature(){
+  const pack = svc => slideState[svc].map(s => [s.kind, s.titleText, s.refText, s.fullText, effectiveHoldSec(s)]);
+  return JSON.stringify([(document.getElementById('serviceDate') || {}).value || '', document.getElementById('atemOn').checked, pack('AM'), pack('PM')]);
 }
+// True when files were created in this session from exactly what is on screen now.
+function filesCurrent(){ return !!lastExport && lastExport.sig === filesSignature(); }
+// Services whose switcher file exists but has not been marked as loaded, e.g. ['PM'].
+function waitingToLoad(){ return lastExport ? lastExport.saved.filter(s => s.atem && !s.loaded).map(s => s.service) : []; }
+
+// Sidebar: one status line per step and a green tick on finished steps. The big step numbers on the page match it.
+function updateSidebar(){
+  if(!document.getElementById('sbStat4')) return;     // sidebar not on the page yet (very early calls)
+  const loaded = ['AM','PM'].filter(s => slideState[s].length);
+  const total = slideState.AM.length + slideState.PM.length;
+  const current = filesCurrent(), waiting = waitingToLoad();
+  const hasSwitcherFile = !!lastExport && lastExport.saved.some(s => s.atem);
+  // Step 4 counts for the files just made, or for files remembered from an earlier visit (no sermon on screen).
+  const step4Live = !!lastExport && (current || !total);
+  const status = {
+    1: [loaded.length > 0, loaded.length ? loaded.map(s => SERVICE_WORD[s][0].toUpperCase() + SERVICE_WORD[s].slice(1)).join(' and ') + ' added' : 'Start here'],
+    2: [total > 0 && slidesChecked, total ? total + ' slide' + (total === 1 ? '' : 's') + (slidesChecked ? ' checked' : ' to read') : 'Waiting for a sermon'],
+    3: [current, current ? 'Created ' + lastExport.when.toLocaleTimeString(undefined, { hour:'numeric', minute:'2-digit' })
+        : (lastExport && total && lastExport.sig ? 'Changed since you created them' : 'Not created yet')],
+    4: [step4Live && hasSwitcherFile && !waiting.length, !step4Live ? 'After the files are created'
+        : !hasSwitcherFile ? 'No switcher file was made'
+        : lastExport.practice ? 'Only in a real week'
+        : !waiting.length ? 'Loaded'
+        : waiting.length < lastExport.saved.filter(s => s.atem).length ? 'The ' + SERVICE_WORD[waiting[0]] + ' file is still to load'
+        : 'Do this before the service']
+  };
+  for(const n of [1,2,3,4]){
+    const [done, text] = status[n];
+    document.getElementById('sbStat' + n).textContent = text;
+    const num = document.getElementById('sbNum' + n);
+    num.classList.toggle('done', done); num.textContent = done ? '\u2713' : String(n);
+    document.getElementById('stepNum' + n).classList.toggle('done', done);
+  }
+  document.getElementById('intro').hidden = total > 0;
+  document.getElementById('practiceBar').hidden = !practiceMode;
+  document.body.classList.toggle('practicing', practiceMode);
+  document.getElementById('generateBtn').textContent = creating ? 'Creating the files\u2026'
+    : current ? 'Create the files again' : practiceMode ? 'Create the practice files' : 'Create this week\u2019s files';
+  const folder = document.getElementById('readyFolder');
+  if(folder) folder.textContent = outputHandle ? outputHandle.name + (practiceMode ? ' / ' + PRACTICE_FOLDER : '') : '';
+  updateNext(loaded, total, current, waiting);
+  renderStep4();
+}
+
+// "Do this next": exactly one sentence, plus the step its "Show me" link scrolls to.
+function updateNext(loaded, total, current, waiting){
+  let text, step;
+  const needsSetup = !outputHandle || (document.getElementById('atemOn').checked && !atemBaselineHandle);
+  const file = waiting.length ? 'the ' + SERVICE_WORD[waiting[0]] + ' file' : '';
+  if(creating){ text = 'Please wait. LAMP is creating the files.'; step = 3; }
+  else if(!total && waiting.length){ text = 'The files for ' + niceDate(lastExport.date) + ' are ready. Load ' + file + ' in step 4, or add a new sermon in step 1.'; step = 4; }
+  else if(!total){ text = 'Add Sunday morning\u2019s sermon PDF in step 1.'; step = 1; }
+  else if(!slidesChecked){
+    text = (loaded.length === 1 && !practiceMode ? 'If there is another sermon that day, add it in step 1. Then read' : 'Read')
+      + (total === 1 ? ' the slide' : ' all ' + total + ' slides') + ' in step 2 and click \u201CThe slides look right\u201D.'; step = 2; }
+  else if(!current && needsSetup){ text = 'LAMP is not set up on this computer yet. Ask the media lead to finish the marked boxes in step 3.'; step = 3; }
+  else if(!current && lastExport && lastExport.sig){ text = 'Something changed after the files were created. Create them again, then do step 4 again.'; step = 3; }
+  else if(!current){ text = 'Check the date in step 3, then click “' + document.getElementById('generateBtn').textContent + '”.'; step = 3; }
+  else if(practiceMode){ text = 'You are done practicing. Read step 4 to see what happens next in a real week.'; step = 4; }
+  else if(waiting.length === 1 && waiting[0] === 'PM' && lastExport.saved.length > 1){ text = 'After the morning service, load the evening file in step 4.'; step = 4; }
+  else if(waiting.length){ text = 'Open ATEM Software Control and follow step 4.'; step = 4; }
+  else if(!lastExport.saved.some(s => s.atem)){ text = 'No switcher file was made. Read step 4.'; step = 4; }
+  else { text = 'You\u2019re finished. The slides are on the switcher.'; step = 4; }
+  const el = document.getElementById('nextText');
+  if(el.textContent !== text) el.textContent = text;       // only on a real change, so screen readers don't repeat it
+  document.getElementById('nextGo').dataset.step = step;
+}
+document.getElementById('nextGo').addEventListener('click', e => {
+  document.getElementById('step' + e.target.dataset.step).scrollIntoView({ behavior:'smooth', block:'start' });
+});
+// Typing in a slide, or changing its level or seconds, can make the created files out of date: refresh the status.
+['input','change','click'].forEach(ev => document.getElementById('reviewPanel').addEventListener(ev, () => updateSidebar()));
 
 // Step 1: once BOTH services are loaded, the drop boxes fold into one line per service with a
 // "Change..." button. With only one service loaded the boxes stay open, so the other PDF can be
@@ -4021,18 +4176,18 @@ document.getElementById('readyChange').addEventListener('click', () => {
 function placeSaveBar(){
   const bar = document.querySelector('.save-bar');
   const narrow = window.matchMedia('(max-width:900px)').matches;
-  const home = document.getElementById('genLog');                 // the bar sits just above the export log in step 3
+  const home = document.getElementById('donePanel');              // the bar sits just above the "Files created" message in step 3
   if(narrow && bar.parentElement.id !== 'generatePanel') home.before(bar);
   if(!narrow && bar.parentElement.id !== 'sbCard') document.getElementById('sbCard').appendChild(bar);
   const where = document.getElementById('exportWhere');
-  if(where) where.textContent = narrow ? 'at the bottom of this step' : 'in the sidebar';
+  if(where) where.textContent = narrow ? 'at the bottom of this step' : 'on the left';
 }
 placeSaveBar();
 // On narrow screens Resources starts folded, so the steps are not pushed down the page.
 if(window.matchMedia('(max-width:900px)').matches) document.getElementById('resources').open = false;
 window.matchMedia('(max-width:900px)').addEventListener('change', placeSaveBar);
 
-// ---- Slide timing card (sidebar) ----
+// ---- Slide timing card (step 2, More options) ----
 // Shows the numbers behind each slide's suggested on-air time. Ticked "Use recommended timing" (the default):
 // fields show LAMP_CONFIG.hold and are disabled. Unticked: fields unlock, and every change is saved to
 // localStorage ('lamp-timing') and applied to the review table straight away. "Back to recommended" (or
@@ -4088,20 +4243,15 @@ function initTimingCard(){
   });
   reset.addEventListener('click', useRecommended);
   paint();
-  if(timingSettings().custom) card.open = true;   // never hide custom timing: open the card so it is seen
+  if(timingSettings().custom){ card.open = true; document.getElementById('reviewTips').open = true; }   // never hide custom timing: open the card so it is seen
 }
 initTimingCard();
-// After Export is clicked in the sidebar, bring the progress log in step 3 into view.
-document.getElementById('generateBtn').addEventListener('click', () => {
-  setTimeout(() => { const log = document.getElementById('genLog'); if(log.style.display !== 'none') log.scrollIntoView({ behavior:'smooth', block:'center' }); }, 50);
-});
-
 // Sidebar step links: highlight the step currently on screen.
 (function trackCurrentStep(){
   const links = [...document.querySelectorAll('.sb-nav a')];
   function mark(){
     let cur = 1;
-    for(const n of [1,2,3]){ const el = document.getElementById('step' + n); if(el && el.getBoundingClientRect().top < window.innerHeight * 0.4) cur = n; }
+    for(const n of [1,2,3,4]){ const el = document.getElementById('step' + n); if(el && el.getBoundingClientRect().top < window.innerHeight * 0.4) cur = n; }
     links.forEach(a => a.classList.toggle('current', a.dataset.step === String(cur)));
   }
   window.addEventListener('scroll', mark, { passive:true }); mark();
@@ -4118,20 +4268,20 @@ document.getElementById('toResources').addEventListener('click', e => {
 
 
 // --- Setup status: one place decides what is set up, then colors the page and the header pill to match ---
-// Needed: an output folder, and (only when the ATEM package is ticked) the ATEM export folder.
+// Needed: an output folder, and (only when the switcher file is ticked) the switcher copy folder.
 // setupBlocked turns amber into red after an Export was stopped by missing setup; it clears once that item is fixed.
 function updateSetupUI(){
   const atemTick = document.getElementById('atemOn');
   const needOut = !outputHandle;
   const needAtem = !!(atemTick && atemTick.checked && !atemBaselineHandle);
-  const missing = [needOut ? 'output folder' : null, needAtem ? 'ATEM export' : null].filter(Boolean);
+  const missing = [needOut ? 'output folder' : null, needAtem ? 'switcher copy' : null].filter(Boolean);
   if(!missing.length) setupBlocked = false;
   const cls = missing.length ? (setupBlocked ? 'bad' : 'todo') : 'ok';
   const where = document.querySelector('.where-box');
   if(where){
     where.classList.remove('todo','bad','ok'); where.classList.add(needOut ? cls : 'ok');
     if(needOut && cls === 'ok') where.classList.add('todo');
-    document.getElementById('whereStatus').textContent = needOut ? (setupBlocked ? 'Export stopped: choose an output folder first.' : 'Setup needed: choose the output folder.') : '\u2713 Output folder ready. Nothing to choose.';
+    document.getElementById('whereStatus').textContent = needOut ? (setupBlocked ? 'Stopped: choose the output folder first.' : 'Setup needed: choose the output folder.') : '\u2713 Output folder ready. Nothing to choose.';
   }
   const help = document.getElementById('atemSetupBtn');
   if(help){ help.classList.remove('todo','bad'); help.classList.add(setupBlocked && needAtem ? 'bad' : 'todo'); }
@@ -4154,11 +4304,26 @@ document.getElementById('setupPill').addEventListener('click', () => {
   if(el) el.scrollIntoView({ behavior:'smooth', block:'center' });
 });
 
+// The Create button. runExport() does the work and returns true when files were written; this wrapper keeps the
+// button from being clicked twice and then shows the right part of the page.
 document.getElementById('generateBtn').addEventListener('click', async () => {
+  if(creating) return;
+  creating = true; updateGenerateAvailability();
+  let ok = false;
+  try{ ok = await runExport(); }
+  finally{ creating = false; updateGenerateAvailability(); }
+  if(ok) document.getElementById('step3').scrollIntoView({ behavior:'smooth', block:'start' });   // "Files created", with step 4 right under it
+  else if(!setupBlocked && document.querySelector('#genLog .err')) document.getElementById('logBox').scrollIntoView({ behavior:'smooth', block:'center' });
+});
+
+// Writes everything for this week (or for practice). Returns true only if the files were created.
+async function runExport(){
   const dateVal = document.getElementById('serviceDate').value || 'undated';
   const log = document.getElementById('genLog');
   log.innerHTML = '';
-  log.style.display = 'block';
+  log.style.display = 'none';
+  document.getElementById('logBox').style.display = 'none'; document.getElementById('logBox').open = false;
+  document.getElementById('leadNotes').style.display = 'none'; document.getElementById('leadNotesList').innerHTML = '';
   document.getElementById('donePanel').style.display = 'none';
 
   // Feature-detect the File System Access API. Safari/Firefox don't have
@@ -4186,7 +4351,7 @@ document.getElementById('generateBtn').addEventListener('click', async () => {
   let atemBase = null;
   if(atemOn){
     try{ atemBase = await loadAtemBaseline(); }
-    catch(e){ logLine('Could not read the ATEM baseline: ' + e.message, 'err'); return; }
+    catch(e){ logLine('Could not read the switcher copy: ' + e.message, 'err'); return; }
     if(!atemBase) return;
   }
 
@@ -4198,17 +4363,19 @@ document.getElementById('generateBtn').addEventListener('click', async () => {
 
   // PRE-SAVE CHECK: look for things worth a second look (empty text, shrunk text, slot overflow,
   // an existing dated folder) and let the director back out before anything is written.
-  const warnings = await collectSaveWarnings(parentHandle, dateVal);
+  // Practice files go in their own folder, so they can never overwrite or mix with a real Sunday.
+  const rootHandle = practiceMode ? await parentHandle.getDirectoryHandle(PRACTICE_FOLDER, { create:true }) : parentHandle;
+  const warnings = await collectSaveWarnings(rootHandle, dateVal);
   if(warnings.length){
-    const ok = await askConfirm('Before saving', 'Please look over these points:', warnings, 'Save anyway');
-    if(!ok){ logLine('Save cancelled. Nothing was written.', 'err'); return; }
+    const ok = await askConfirm('Before creating the files', 'Please look over these points:', warnings, 'Create anyway');
+    if(!ok){ logLine('Stopped before creating anything. No files were changed.'); return; }
   }
 
   try{
     // { create:true } means "create this folder if it doesn't already
     // exist, otherwise just use the existing one" — safe to run more than
     // once for the same date (e.g. if you regenerate after fixing a typo).
-    const dateHandle = await parentHandle.getDirectoryHandle(dateVal, { create:true });
+    const dateHandle = await rootHandle.getDirectoryHandle(dateVal, { create:true });
     logLine(`Created/opened folder: ${dateVal}`, 'ok');
 
     let totalWritten = 0;
@@ -4217,7 +4384,7 @@ document.getElementById('generateBtn').addEventListener('click', async () => {
       const slides = slideState[service];
       if(!slides.length) continue; // e.g. skip PM entirely if there's no PM service
       const svcHandle = await dateHandle.getDirectoryHandle(service, { create:true });
-      const info = { service, count: slides.length, atem: false };
+      const info = { service, count: slides.length, atem: false, buttons: slides.map(atemMacroName) };   // buttons: names step 4 tells the director to look for
       saved.push(info);
 
       const pngs = [];          // kept in memory so the ATEM package can reuse them
@@ -4237,10 +4404,10 @@ document.getElementById('generateBtn').addEventListener('click', async () => {
       }
       if(atemBase){
         if(slides.length > ATEM_STILL_LIMIT){
-          logLine(`${service}: ${slides.length} slides is more than the ${ATEM_STILL_LIMIT} still slots LAMP may use, so no ATEM package was made for ${service}.`, 'err');
+          logLine(`${service}: ${slides.length} slides is more than the ${ATEM_STILL_LIMIT} still slots LAMP may use, so no switcher file was made for ${service}.`, 'err');
         } else {
-          try{ logLine('ATEM package: ' + await writeAtemPackage(svcHandle, service, dateVal, slides, pngs, atemBase), 'ok'); info.atem = true; }
-          catch(e){ logLine(`${service}: the ATEM package could not be written (${e.message}).`, 'err'); }
+          try{ logLine('Switcher file: ' + await writeAtemPackage(svcHandle, service, dateVal, slides, pngs, atemBase), 'ok'); info.atem = true; }
+          catch(e){ logLine(`${service}: the switcher file could not be written (${e.message}).`, 'err'); }
         }
       }
       // Record which build/baseline/hold times made this folder (never blocks the save)
@@ -4252,12 +4419,14 @@ document.getElementById('generateBtn').addEventListener('click', async () => {
     }
     logLine(`Done. ${totalWritten} file(s) written to ${dateVal}/.`, 'ok');
     showDonePanel(parentHandle.name, dateVal, saved);
+    return true;
   } catch(e){
     // Covers things like the user denying folder-write permission partway
     // through, or running out of disk space.
     logLine('Error while saving: ' + e.message, 'err');
+    return false;
   }
-});
+}
 
 
 /* ============================================================================
@@ -4274,7 +4443,7 @@ document.getElementById('generateBtn').addEventListener('click', async () => {
     note.style.display = 'none';          // supported: nothing to say
   } else {
     note.style.display = '';
-    note.textContent = 'This browser can\'t save files directly to a folder. Open this file in Chrome or Edge to use "Export".';
+    note.textContent = 'This browser can\'t save files directly to a folder. Open LAMP in Chrome or Edge to create the files.';
     note.style.borderLeftColor = 'var(--error)';
   }
 })();
@@ -4292,6 +4461,14 @@ const REVLOG = [
   "date": "2026-11-08",
   "title": "Brand look, macro layout, cheat sheet, checks",
   "items": [
+   "LAMP now has four steps instead of three. Step 4, Load into the switcher, gives the exact clicks in ATEM Software Control, using that week's real folder and file names, and turns green only when you say you see the buttons. Files that still need loading are remembered if you close LAMP (for example the evening file).",
+   "New \"Do this next\" line above the main button always says the next thing to do, and warns if a slide or the date was changed after the files were created.",
+   "Practice with a made-up sermon (was Try a sample outline) now saves into a separate Practice folder, never into Sunday's. A yellow bar shows while you are practicing, and the switcher file's name starts with PRACTICE.",
+   "Step 2 is checked off only when you click The slides look right. Create this week's files stays gray until then. The directions for checking are now always visible; point levels, line breaks, Slide timing and the camera-shot preview are under More options.",
+   "Step 1 leads with the two PDF boxes. The shared folder and pasting text are under Other ways to add a sermon, which opens by itself on a computer that already uses a shared folder.",
+   "After the files are created you see a short \"Files created\" message. The list of files is folded under Details for the media lead; warnings, such as a missing prayer image, stay in plain sight.",
+   "Plainer words throughout: Export is now Create this week's files, Macro is Button, Type is Level (Main / Sub / Third), On air (s) is Seconds, the macro cheat sheet is the button list, the ATEM export folder is the switcher copy, and Resources is Help and printouts. A short introduction says what LAMP does, and one-time setup is marked for the media lead.",
+   "Numbered points (1., 2., 3.) in bold under a sub-point now become their own slides, with buttons such as Pt 2b-1. Before, they were left out with no warning. A number that is out of order is skipped with a warning. Sermons whose main points are 1., 2., 3. work as before.",
    "Longer on-air times so people can write the point down: each point now gets 6 s + 1.5 s per word, plus 3 s when it ends with a verse reference, kept between 12 and 25 s (was 10 s + 0.8 s per word, 12 to 30 s). Titles stay at 20 s. Short points come off sooner than the old fixed 20 s; nothing stays up longer than 25 s. Typing a number in the On air (s) column still overrides one slide.",
    "New Slide timing card in the sidebar shows the numbers behind the suggested on-air times. \"Use recommended timing\" is ticked and the numbers are grayed out; untick it only if you deliberately want your own numbers. Custom numbers are remembered on that computer, the card shows an amber Custom tag and stays open while they are on, and Back to recommended clears them. LAMP-info.txt notes which timing was used.",
    "One restore now resets the switcher too: LAMP's ATEM file includes the standard Sunday switcher settings (keyers, DSKs, aux outputs, inputs, audio, transitions, media players and cameras) along with this week's stills and macros. In File > Restore leave every section ticked. There is no separate standard file to import first, so Wednesday-night changes can no longer break Sunday's macros. Restore before the service, not during it (it also sets Program and Preview), and don't restore the old standard file after LAMP's, because it replaces this week's macros and stills.",
@@ -4496,6 +4673,7 @@ function lampInfoText(service, dateVal, slides, base){
   const title = slides.find(s => s.kind === 'title');
   const L = [];
   L.push('LAMP info');
+  if(practiceMode) L.push('PRACTICE: made-up sermon. Do not use for a service.');
   L.push('Build: ' + LAMP_BUILD + ' (LAMP v7)');
   L.push('Generated: ' + new Date().toLocaleString());
   L.push('Service: ' + service + '   Folder date: ' + dateVal);
@@ -4505,12 +4683,12 @@ function lampInfoText(service, dateVal, slides, base){
     L.push('Slide timing: ' + (T.custom ? 'CUSTOM' : 'recommended') + ' (' + T.base + ' s + ' + T.perWord + ' s/word, +' + T.refBonus + ' s with a reference, ' + T.min + '-' + T.max + ' s; titles ' + T.title + ' s)'); }
   L.push('On-air seconds by slide: ' + slides.map(s => s.counter + '=' + effectiveHoldSec(s) + (s.holdSec > 0 ? '*' : '')).join(', ') + '   (* = set by hand)');
   if(base){
-    L.push('ATEM baseline export: ' + (base.fileName || '?'));
+    L.push('Switcher copy: ' + (base.fileName || '?'));
     L.push('Standard switcher settings included from: ' + LAMP_STANDARD_SETUP.source);
-    L.push('Carried from baseline: ' + base.keptStills.length + ' still(s), ' + base.clips.length + ' clip(s)');
-    if(base.missing && base.missing.length) L.push('Baseline files not found and left out: ' + base.missing.join(', '));
+    L.push('Carried from the switcher copy: ' + base.keptStills.length + ' still(s), ' + base.clips.length + ' clip(s)');
+    if(base.missing && base.missing.length) L.push('Switcher copy files not found and left out: ' + base.missing.join(', '));
   } else {
-    L.push('ATEM package: not created this run');
+    L.push('Switcher file: not created this run');
   }
   return L.join('\n') + '\n';
 }
@@ -4550,7 +4728,7 @@ function openRehearsal(){
   let dlg = document.getElementById('rehearseDlg'); if(dlg) dlg.remove();
   dlg = document.createElement('dialog'); dlg.id = 'rehearseDlg'; dlg.className = 'lamp-dlg rehearse-dlg';
   dlg.innerHTML = '<div class="dlg-head">Rehearsal checklist</div><div class="dlg-body">'
-    + '<p style="margin:0 0 8px;">Restore the ATEM package on a weeknight, fire each macro once and tick what you see. LAMP build ' + esc(LAMP_BUILD) + '.</p>'
+    + '<p style="margin:0 0 8px;">On a weeknight, load the switcher file (step 4), then click each button once and tick what you see. LAMP build ' + esc(LAMP_BUILD) + '.</p>'
     + '<div class="rh-prog" id="rhProg"></div>'
     + '<div class="rh-sec">Fixed buttons</div>' + items.slice(0, M.fixed.length).map((x, i) => '<label class="rh-item"><input type="checkbox" data-i="' + i + '"><span><b>' + esc(x.t) + '</b><br><small>' + esc(x.d) + '</small></span></label>').join('')
     + '<div class="rh-sec">Also check</div>' + items.slice(M.fixed.length).map((x, j) => { const i = M.fixed.length + j; return '<label class="rh-item"><input type="checkbox" data-i="' + i + '"><span>' + esc(x.t) + '</span></label>'; }).join('')
@@ -4599,7 +4777,7 @@ function printRehearsal(){
   }).join('');
   const old = document.getElementById('printSheet'); if(old) old.remove();
   const el = document.createElement('div'); el.id = 'printSheet';
-  el.innerHTML = `<h1>Rehearsal checklist</h1><p class="ps-sub">Restore the ATEM package on a weeknight, fire each macro once and check the boxes. LAMP build ${esc(LAMP_BUILD)}. Date: ____________ &nbsp; Tested by: ______________</p>`
+  el.innerHTML = `<h1>Rehearsal checklist</h1><p class="ps-sub">On a weeknight, load the switcher file (step 4), then click each button once and check the boxes. LAMP build ${esc(LAMP_BUILD)}. Date: ____________ &nbsp; Tested by: ______________</p>`
     + `<table class="ps-fixed"><thead><tr><th></th><th>Fire</th><th>Program</th><th>Projectors</th><th>Back Wall</th><th>Campus TV</th><th>DSK 1</th><th>DSK 2</th></tr></thead><tbody>${rows}</tbody></table>`
     + `<h2 class="ps-h2">Also check</h2><ul class="ps-steps" style="list-style:none; padding-left:0;">` + rehearsalModel().extras.map(t => '<li>&#9744; ' + esc(t) + '</li>').join('') + '</ul>'
     + `<h2 class="ps-h2">Notes</h2><p class="ps-foot" style="line-height:2.2">______________________________________________________________________________<br>______________________________________________________________________________<br>______________________________________________________________________________</p>`;
@@ -4626,10 +4804,10 @@ function printCheatSheet(service){
   if(old) old.remove();
   const el = document.createElement('div');
   el.id = 'printSheet';
-  el.innerHTML = `<h1>Macro cheat sheet \u2014 ${esc(service)}</h1>`
+  el.innerHTML = `<h1>Button list \u2014 ${esc(service)}</h1>`
     + `<p class="ps-sub">${esc(dateEl && dateEl.value ? dateEl.value : '')}${title ? ' \u00B7 &ldquo;' + esc(title.titleText) + '&rdquo; (' + esc(title.refText) + ')' : ''}</p>`
-    + `<table><thead><tr><th>Slot</th><th>Button</th><th>Lower-third text (DSK 2)</th><th>On air</th></tr></thead><tbody>${rows}</tbody></table>`
-    + `<h2 class="ps-h2">Fixed macros (always the same)</h2><table class="ps-fixed"><thead><tr><th>Slot</th><th>Button</th><th>What it sets</th></tr></thead><tbody>${fixedRows}</tbody></table>`
+    + `<table><thead><tr><th>Slot</th><th>Button</th><th>Words on screen</th><th>Stays up</th></tr></thead><tbody>${rows}</tbody></table>`
+    + `<h2 class="ps-h2">Fixed buttons (always the same)</h2><table class="ps-fixed"><thead><tr><th>Slot</th><th>Button</th><th>What it sets</th></tr></thead><tbody>${fixedRows}</tbody></table>`
     + `<h2 class="ps-h2">Director does by hand</h2><ul class="ps-steps">${DIRECTOR_STEPS.map(t => '<li>' + esc(t) + '</li>').join('')}</ul>`
     + `<p class="ps-foot">Slots 6\u20139 are spare. Slot 20 is the first button on page 2 of the Macros window. Each macro\u2019s Description in ATEM holds the same text. LAMP build ${esc(LAMP_BUILD)}.</p>`;
   document.body.appendChild(el);
@@ -4683,8 +4861,8 @@ async function collectSaveWarnings(parentHandle, dateVal){
     // macro slots
     if(document.getElementById('atemOn').checked){
       const last = ATEM_MACRO_FIRST + slides.length - 1;
-      if(slides.length > ATEM_STILL_LIMIT) w.push(`${service}: ${slides.length} slides is more than the ${ATEM_STILL_LIMIT} still slots LAMP may use, so no ATEM package will be made.`);
-      else if(last > ATEM_MACRO_PAGE1_END) w.push(`${service}: macros run to slot ${last}, past the end of page 1 of the Macros window (slot ${ATEM_MACRO_PAGE1_END}). The extras continue on page 2.`);
+      if(slides.length > ATEM_STILL_LIMIT) w.push(`${service}: ${slides.length} slides is more than the ${ATEM_STILL_LIMIT} still slots LAMP may use, so no switcher file will be made.`);
+      else if(last > ATEM_MACRO_PAGE1_END) w.push(`${service}: there are more buttons than fit on page 1 of the Macros window. The rest are on page 2.`);
     }
     // existing files that would be replaced
     try{
@@ -4697,28 +4875,115 @@ async function collectSaveWarnings(parentHandle, dateVal){
   return w;
 }
 
-// Success card shown under the log: where the files went, and what to do next in ATEM.
+// Name of the file the director picks in File > Restore. Used when writing it AND in the step 4 directions.
+function switcherFileName(dateVal, service, practice){ return `${practice ? 'PRACTICE' : 'LAMP'} ${dateVal} ${service}.xml`; }
+
+// "2026-12-27" -> "Sunday, December 27". Noon avoids a time-zone slip to the day before.
+function niceDate(dateVal){
+  const d = new Date(dateVal + 'T12:00:00');
+  return isNaN(d) ? 'an undated folder' : d.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' });
+}
+
+// "Files created" message in step 3, and the record that step 4 is written from.
 function showDonePanel(parentName, dateVal, saved){
+  const where = [parentName].concat(practiceMode ? [PRACTICE_FOLDER] : [], [dateVal]);
+  lastExport = { when: new Date(), date: dateVal, where, saved, practice: practiceMode, sig: filesSignature() };
   const el = document.getElementById('donePanel');
-  const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const lines = saved.map(s => `<li><b>${s.service}</b>: ${s.count} slide${s.count === 1 ? '' : 's'}${s.atem ? ` — ATEM file: <b>${esc(s.service)}/ATEM/LAMP ${esc(dateVal)} ${esc(s.service)}.xml</b>` : ''}</li>`).join('');
-  const anyAtem = saved.some(s => s.atem);
-  el.innerHTML = `<h4>Saved</h4><div>Folder: <b>${esc(parentName)} / ${esc(dateVal)}</b></div><ul style="margin:6px 0 0; padding-left:20px;">${lines}</ul>`
-    + (anyAtem ? `<div style="margin-top:10px;"><b>Next, in ATEM Software Control:</b></div><ol>
-        <li>Choose <b>File → Restore</b> and pick the service’s <b>LAMP … .xml</b> file above.</li>
-        <li>Leave <b>every section ticked</b>, then click Restore. This also resets the switcher to the standard Sunday settings (do it before the service: it changes Program and Preview).</li>
-        <li>Check the Macros window: this week’s buttons start at slot ${ATEM_MACRO_FIRST} with <b>Title</b>.</li></ol>` : '');
+  el.innerHTML = `<b>\u2713 ${practiceMode ? 'Practice files created' : 'Files created for ' + escapeHtmlLite(niceDate(dateVal))}</b><div style="margin-top:4px;">Saved in <b>${where.map(escapeHtmlLite).join(' / ')}</b></div>`;
   el.style.display = 'block';
-  // Sidebar: step 3 now says when and where the files went
-  lastExport = { when: new Date(), where: parentName + ' / ' + dateVal };
+  saveLastExport();
   updateSidebar();
 }
 
-// "Try a sample" button in the empty review panel: loads a short made-up outline through the normal parser.
+// Step 4 has to survive closing LAMP: the evening file is usually loaded hours after the files were made.
+// Only names and dates are kept (localStorage), never sermon text. Practice runs are not remembered.
+function saveLastExport(){
+  if(!lastExport || lastExport.practice) return;
+  try{ localStorage.setItem('lamp-last-files', JSON.stringify({ when:lastExport.when, date:lastExport.date, where:lastExport.where, saved:lastExport.saved })); }catch(e){}
+}
+function restoreLastExport(){
+  try{
+    const r = JSON.parse(localStorage.getItem('lamp-last-files') || 'null');
+    const now = new Date(), today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-');
+    if(r && r.date >= today && Array.isArray(r.saved)) lastExport = { ...r, when:new Date(r.when), practice:false, sig:'' };   // past Sundays are dropped
+  }catch(e){}
+}
+
+// Step 4: the clicks inside ATEM Software Control, with the real folder, file and button names.
+// Redrawn only when something it shows has changed, so it never flickers while someone types in step 2.
+function renderStep4(){
+  const panel = document.getElementById('step4Panel'), desc = document.getElementById('step4Desc');
+  const total = slideState.AM.length + slideState.PM.length;
+  const remembered = !!lastExport && !lastExport.sig;                       // from an earlier visit
+  const show = !!lastExport && !(remembered && total);                      // a new sermon replaces the remembered one
+  const stale = show && !remembered && !filesCurrent();
+  const key = JSON.stringify([show, stale, show && [lastExport.where, lastExport.saved, lastExport.practice]]);
+  if(key === step4Key) return;
+  step4Key = key;
+  panel.innerHTML = '';
+  if(!show){
+    desc.textContent = 'This puts the slides and their buttons on the switcher.';
+    panel.innerHTML = '<div class="empty-note">The directions will appear here after step 3.</div>';
+    return;
+  }
+  const esc = escapeHtmlLite;
+  const L = lastExport, files = L.saved.filter(s => s.atem);
+  desc.innerHTML = files.some(s => !s.loaded)
+    ? 'The slides are not on the switcher yet. Do this <b>before</b> the service, never during it, because it changes what is on screen.'
+    : 'This puts the slides and their buttons on the switcher.';
+  const note = html => { const d = document.createElement('div'); d.className = 'stop-note'; d.innerHTML = html; panel.appendChild(d); };
+  if(L.practice) note('<b>This is only practice, so you can stop here.</b> These are the steps you would do in a real week. Loading the practice file would replace this week\u2019s real buttons on the switcher.');
+  if(stale) note('<b>Something changed after these files were created.</b> Go back to step 3 and create them again first.');
+  if(!files.length) note('No switcher file was made, so there is nothing to load. The slide pictures are in <b>' + L.where.map(esc).join(' / ') + '</b>. To make the switcher file, tick <b>Also make the switcher file</b> in step 3 and create the files again.');
+  files.forEach(s => {
+    const block = document.createElement('div');
+    block.className = 'load-steps';
+    const names = s.buttons || [], first = names.slice(0, 4).map(b => `<b>${esc(b)}</b>`).join(', ') + (names.length > 4 ? ' and so on' : '');
+    // Page 1 of the Macros window ends at slot ATEM_MACRO_PAGE1_END; longer sermons continue on page 2.
+    const onPage1 = ATEM_MACRO_PAGE1_END - ATEM_MACRO_FIRST + 1;
+    const page2 = names.length > onPage1 ? ` The buttons from <b>${esc(names[onPage1])}</b> on are on page 2 of that window.` : '';
+    block.innerHTML = (files.length > 1 ? `<h3>${s.service === 'AM' ? 'Morning: do this before the morning service' : 'Evening: do this after the morning service'}</h3>` : '')
+      + `<ol>
+        <li>Open <b>ATEM Software Control</b> on this Mac.</li>
+        <li>In the menu at the top, click <b>File</b>, then <b>Restore</b>.</li>
+        <li>Open these folders in order: <b>${L.where.concat(s.service, 'ATEM').map(esc).join(' \u2192 ')}</b>. Pick <b>${esc(switcherFileName(L.date, s.service, L.practice))}</b>.</li>
+        <li>Leave every box ticked and click <b>Restore</b>.</li>
+        <li>Look at the Macros window. You should see these buttons: ${first}.${page2}</li></ol>`;
+    if(!L.practice){
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'primary' + (s.loaded ? ' is-done' : '');
+      b.textContent = s.loaded ? '\u2713 Loaded' : 'I see the buttons. Done!';
+      b.disabled = stale;
+      b.addEventListener('click', () => { s.loaded = !s.loaded; saveLastExport(); updateSidebar(); });   // click again to undo
+      block.appendChild(b);
+    }
+    panel.appendChild(block);
+  });
+  if(files.length){
+    const d = document.createElement('div');
+    d.className = 'during';
+    d.innerHTML = '<p><b>During the sermon:</b> click a button when the pastor reaches that point. The words come up and go away by themselves. If something is stuck on screen, click <b>Clear</b>.</p>'
+      + '<p><b>If anyone uses the switcher before the service</b>, such as on Wednesday night, do step 4 again.</p>';
+    panel.appendChild(d);
+  }
+}
+
+// "Practice with a made-up sermon": loads a short invented outline through the normal parser.
+// The parse button sees SAMPLE_TITLE and turns practiceMode on.
 function loadSampleOutline(){
   document.getElementById('rawInput').value =
-    'AM: "Sample Sermon Title" (John 3:1-17)\n\nI. God Loves the World (1-8)\nA. He sent His Son\nB. He gave without limit\nII. Believing Brings Life (9-15)\nIII. Light Has Come (16-17)\n';
+    `AM: "${SAMPLE_TITLE}" (John 3:1-17)\n\nI. God Loves the World (1-8)\nA. He sent His Son\nB. He gave without limit\nII. Believing Brings Life (9-15)\nIII. Light Has Come (16-17)\n`;
   document.getElementById('parseBtn').click();
+}
+
+// Leaves practice: clears the made-up slides and everything said about them. Also called when a real PDF is added.
+function stopPractice(){
+  practiceMode = false; slidesChecked = false; lastExport = null;
+  slideState.AM = []; slideState.PM = [];
+  document.getElementById('rawInput').value = '';
+  for(const id of ['donePanel','leadNotes','logBox']) document.getElementById(id).style.display = 'none';
+  restoreLastExport();          // bring back this week's real files, if they were already made
+  renderReviewPanel();
 }
 
 
@@ -4746,6 +5011,8 @@ function loadSampleOutline(){
 })();
 
 document.getElementById('sampleBtn').addEventListener('click', loadSampleOutline);
+document.getElementById('practiceStop').addEventListener('click', stopPractice);
+restoreLastExport();
 // Draw the empty-state review panel once at startup.
 renderReviewPanel();
 
@@ -4828,7 +5095,7 @@ async function printSpeakerGuide(){
         <h2>1. Format your points</h2>
         <ol>
           <li><b>Title first.</b> Put the sermon title in <b>bold</b> (capitals are fine), then the main scripture on the next line.</li>
-          <li><b>Bold each point</b> you want on screen and start it with a label: main points <b>I. II. III.</b>, sub-points <b>A. B. C.</b>, third level <b>i. ii. iii.</b></li>
+          <li><b>Bold each point</b> you want on screen and start it with a label: main points <b>I. II. III.</b>, sub-points <b>A. B. C.</b>, third level <b>1. 2. 3.</b> (or <b>i. ii. iii.</b>)</li>
           <li><b>Add the verses</b> in parentheses right after the point, like (1-8) or (4:7). We add the &ldquo;vs.&rdquo; for you.</li>
           <li><b>Keep points short</b>, one line if you can (two at most). Long points shrink to fit.</li>
           <li><b>Everything not bold</b> (your notes and explanations) is ignored.</li>
