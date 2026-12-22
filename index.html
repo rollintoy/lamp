@@ -1377,7 +1377,8 @@ function parsePoints(bodyLines){
   // do the same thing here.
   let expectingMajor = 1;   // which major point number comes next (1, 2, 3...)
   let subIndex = 0;         // how many sub-points we've seen since the last major
-  let thirdIndex = 0;       // how many third-level (i., ii.) points since the last major/sub
+  let thirdIndex = 0;       // how many third-level (i., ii. or 1., 2.) points since the last major/sub
+  let majorIsRoman = false; // was the latest main point written I., II. (true) or 1., 2. (false)?
 
   for(const raw of bodyLines){
     const line = raw.trim();
@@ -1409,6 +1410,17 @@ function parsePoints(bodyLines){
     const isRoman = isRomanNumeralToken(upperTok);
     const isSingleLetter = /^[A-Z]$/.test(upperTok);
     const isDigits = /^\d+$/.test(token);
+
+    // Third level written as NUMBERS (1., 2., 3.) under a Roman-numeral outline:
+    //     II. The Choice  /  B. The choice needs to be specific.  /  1. It is an inevitable choice.
+    // Only when the main points are Roman numerals (in a sermon whose main points
+    // are 1., 2., 3. a number is always a main point) and only in order (1 first,
+    // then 2...). The number is kept as the label, so the slide matches the notes.
+    if(isDigits && majorIsRoman && parseInt(token, 10) === thirdIndex + 1){
+      thirdIndex += 1;
+      points.push({kind:'third', label: String(thirdIndex), text, reference});
+      continue;
+    }
 
     // --- Decide major vs. sub ---
     // Priority order:
@@ -1443,6 +1455,7 @@ function parsePoints(bodyLines){
       const num = isDigits ? parseInt(token, 10) : romanToInt(upperTok);
       const number = num > 0 ? num : points.filter(p=>p.kind==='major').length + 1;
       expectingMajor = number + 1;
+      majorIsRoman = !isDigits;     // decides how a later "1." is read (see third level above)
       subIndex = 0; thirdIndex = 0; // sub-point lettering restarts under each new major point
       // Label is always normalized to a proper Roman numeral for display,
       // regardless of whether the source used "I" or "1" — keeps the
@@ -1510,6 +1523,14 @@ function formatReference(ref){
   return trimmed;
 }
 
+// The part of a third-level slide's counter after the dash. It follows the label on the slide:
+//   "1. It is an inevitable choice." -> "1"  (counter "02b-1", macro "Pt 2b-1")
+//   "i. ..." or anything else        -> "i"  (counter "02b-i", macro "Pt 2b-i")
+// n = the slide's position (1, 2, 3...) under its parent point.
+function thirdSuffix(n, fullText){
+  return /^\s*\d+\.\s/.test(fullText || '') ? String(n) : intToRoman(n).toLowerCase();
+}
+
 // Builds the ordered slide list for one service (AM or PM) from that
 // service's parsed data. Returns [] if the service wasn't present in the
 // pasted email (e.g. no evening service that week).
@@ -1531,11 +1552,11 @@ function buildSlidesForService(serviceData){
   let thirdCount = 0;
   for(const pt of serviceData.points){
     if(pt.kind === 'third'){
-      // Third level: counter is the parent's counter plus "-i", "-ii"... e.g. "02a-i"
+      // Third level: counter is the parent's counter plus "-i", "-ii"... or "-1", "-2"... e.g. "02a-i", "02b-1"
       thirdCount += 1;
       const parent = String(majorCount).padStart(2,'0') + (subCount ? String.fromCharCode(96+subCount) : '');
-      const counter = parent + '-' + intToRoman(thirdCount).toLowerCase();
       const full = `${pt.label}. ${pt.text}` + (pt.reference ? ` (${formatReference(pt.reference)})` : '');
+      const counter = parent + '-' + thirdSuffix(thirdCount, full);
       slides.push({ id:'r'+(rowIdCounter++), kind:'third', counter, fullText: full });
       continue;
     }
@@ -2018,7 +2039,7 @@ function renumberService(service){
     if(slide.kind === 'title'){ slide.counter = '00'; continue; }
     if(slide.kind === 'third'){
       thirdCount += 1;
-      slide.counter = String(majorCount).padStart(2,'0') + (subCount ? String.fromCharCode(96+subCount) : '') + '-' + intToRoman(thirdCount).toLowerCase();
+      slide.counter = String(majorCount).padStart(2,'0') + (subCount ? String.fromCharCode(96+subCount) : '') + '-' + thirdSuffix(thirdCount, slide.fullText);
       continue;
     }
     thirdCount = 0;
@@ -2181,6 +2202,7 @@ document.addEventListener('keydown', (e) => {
    regenerate the labels from the nesting:
        top-level list item    ->  I.  II.  III. ...   (major points)
        nested list item       ->  A.  B.  C.   ...    (sub-points)
+       nested one level more  ->  1.  2.  3.   ...    (third level)
    Lines that are not list items (e.g. the  AM: "Title" (Reference)  line)
    pass through unchanged. If the clipboard has no HTML, or the HTML has no
    lists, we do nothing and the browser's normal paste happens, so pasting
@@ -2202,7 +2224,8 @@ function letterFor(n){ return String.fromCharCode(64 + ((n - 1) % 26) + 1); }
 
 // Builds the label text for a list item at a given 0-based nesting depth.
 function labelFor(depth, n){
-  return (depth === 0 ? intToRoman(n) : letterFor(n)) + '. ';
+  if(depth === 0) return intToRoman(n) + '. ';             // main points: I., II.
+  return (depth === 1 ? letterFor(n) : String(n)) + '. ';  // sub-points: A., B.   third level: 1., 2.
 }
 
 // True if a line already begins with its own marker, e.g. "I. ", "B. ", "2. ".
@@ -2339,6 +2362,7 @@ function htmlToOutlineText(html){
    START WITH BOLD TEXT shaped like an outline label:
        I. A Profile of the Author (1a)        <- main point  (Roman numeral)
        A. They are Strangers – He refers...   <- sub-point   (capital letter)
+       1. It is an immediate choice. How...   <- third level (number, or i., ii.)
    Only the bold part is the slide text. Whatever follows in regular type (the
    explanation after the dash) is ignored, except a "(verse reference)" that
    sits right after the bold title, which is kept.
@@ -2370,8 +2394,8 @@ const BOLD_FONT_RE = /bold|black|heavy|demi/i;
 // Group 1 = the label, group 2 = the text after it.
 const OUTLINE_LABEL_RE = /^([IVXLCDM]+|[ivxlcdm]+|[A-Z])\.(?:\s+(.*))?$/;
 // Some speakers number their main points 1., 2., 3. instead of I., II., III. (and have no sub-points).
-// Used ONLY when the PDF has no Roman-numeral main points at all, so a numbered list inside a
-// normal outline is never mistaken for a main point.
+// They count as main points ONLY when the PDF has no Roman-numeral main points at all. In a normal
+// I. / A. outline, bold numbers are the third level (1., 2., 3. under a sub-point) instead.
 const NUMBER_LABEL_RE = /^(\d{1,2})\.(?:\s+(.*))?$/;
 
 // A scripture reference line such as "1 Peter 1:1-2", "2 Timothy 3:14-4:8", "Psalm 23".
@@ -2624,7 +2648,7 @@ function buildOutlineFromLines(lines, filename){
 
   for(let k = idx; k < lines.length; k++){
     const ln = lines[k];
-    const m = ln.boldText.match(OUTLINE_LABEL_RE) || (numberedMode ? ln.boldText.match(NUMBER_LABEL_RE) : null);
+    const m = ln.boldText.match(OUTLINE_LABEL_RE) || ln.boldText.match(NUMBER_LABEL_RE);
     if(!m) continue;                                  // not a point: ordinary text, "INTRO:", emphasis...
 
     const label = m[1];
@@ -2643,7 +2667,7 @@ function buildOutlineFromLines(lines, filename){
       while(k + 1 < lines.length){
         const nx = lines[k + 1];
         const close = nx.page === ln.page && (ln.y - nx.y) <= ln.h * 1.9;
-        const notALabel = !OUTLINE_LABEL_RE.test(nx.boldText);
+        const notALabel = !OUTLINE_LABEL_RE.test(nx.boldText) && !NUMBER_LABEL_RE.test(nx.boldText);   // the next point is never swallowed as a wrapped title
         if(close && nx.allBold && notALabel && nx.x >= ln.x - 3){
           text += ' ' + nx.fullText; k++;
         } else if(close && reachedRightEdge && nx.boldText && notALabel && /^[A-Za-z0-9"'\u201C\u2018(]/.test(nx.boldText) && nx.x >= ln.x - 3){
@@ -2661,7 +2685,14 @@ function buildOutlineFromLines(lines, filename){
     if(lead && !/[.!?]$/.test(text)) text += lead;                  // keep the sentence's own period
 
     const isNumberLabel = /^\d+$/.test(label);
-    const level = isNumberLabel ? 'major' : classifyLabel(label, ln.x, st);
+    // A number is a main point in a numbered outline, otherwise third level under the current point.
+    const level = isNumberLabel ? (numberedMode ? 'major' : 'third') : classifyLabel(label, ln.x, st);
+    // Third-level numbers must run 1, 2, 3... under their point. One that doesn't is left out, but
+    // never silently: the person gets a warning naming it.
+    if(level === 'third' && isNumberLabel && (st.majors === 0 || parseInt(label, 10) !== thirdIdx + 1)){
+      notes.push({ cls:'warn', text:`Skipped a bold numbered line that is out of order: "${label}. ${text}". If it belongs on screen, use "+ Add a point" in step 2.` });
+      continue;
+    }
     if(level === 'major'){
       st.majors++; st.subs = 0; thirdIdx = 0;
       st.nextMajor = isNumberLabel ? parseInt(label, 10) + 1 : romanToInt(label.toUpperCase()) + 1;
@@ -2673,8 +2704,8 @@ function buildOutlineFromLines(lines, filename){
       subs++;
       points.push(`${label}. ${text}${ref ? ` (${ref})` : ''}`);
     } else {
-      third++; thirdIdx++;                            // lowercase i., ii... so the parser knows the level
-      points.push(`${intToRoman(thirdIdx).toLowerCase()}. ${text}${ref ? ` (${ref})` : ''}`);
+      third++; thirdIdx++;                            // 1., 2... stay numbers; numerals become lowercase i., ii... so the parser knows the level
+      points.push(`${isNumberLabel ? label : intToRoman(thirdIdx).toLowerCase()}. ${text}${ref ? ` (${ref})` : ''}`);
     }
   }
 
@@ -3623,12 +3654,13 @@ function atemIsPlaceholderMacro(m){
        counter "01"     -> "Pt 1"        (leading zero dropped)
        counter "01a"    -> "Pt 1a"
        counter "02a-i"  -> "Pt 2a-i"
+       counter "02b-1"  -> "Pt 2b-1"
    Anything unexpected falls back to the raw counter so a macro is never unnamed.
    (File names on disk still use the 00/01/01a counters.)
    ---------------------------------------------------------------------------- */
 function atemMacroName(slide){
   if(slide.kind === 'title' || slide.counter === '00') return 'Title';
-  const m = /^(\d+)([a-z]?)(?:-([ivx]+))?$/.exec(slide.counter || '');
+  const m = /^(\d+)([a-z]?)(?:-([ivx]+|\d+))?$/.exec(slide.counter || '');
   if(!m) return slide.counter || '-';
   return 'Pt ' + String(parseInt(m[1], 10)) + m[2] + (m[3] ? '-' + m[3] : '');
 }
@@ -4828,7 +4860,7 @@ async function printSpeakerGuide(){
         <h2>1. Format your points</h2>
         <ol>
           <li><b>Title first.</b> Put the sermon title in <b>bold</b> (capitals are fine), then the main scripture on the next line.</li>
-          <li><b>Bold each point</b> you want on screen and start it with a label: main points <b>I. II. III.</b>, sub-points <b>A. B. C.</b>, third level <b>i. ii. iii.</b></li>
+          <li><b>Bold each point</b> you want on screen and start it with a label: main points <b>I. II. III.</b>, sub-points <b>A. B. C.</b>, third level <b>1. 2. 3.</b> (or <b>i. ii. iii.</b>)</li>
           <li><b>Add the verses</b> in parentheses right after the point, like (1-8) or (4:7). We add the &ldquo;vs.&rdquo; for you.</li>
           <li><b>Keep points short</b>, one line if you can (two at most). Long points shrink to fit.</li>
           <li><b>Everything not bold</b> (your notes and explanations) is ignored.</li>
