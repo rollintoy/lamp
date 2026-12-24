@@ -1,10 +1,17 @@
 # LAMP rev log
 
-Newest first. Source of truth: `revlog.py` in the build folder; the same text appears in the app (click the version badge).
+Newest first. Source of truth: the REVLOG list inside `index.html`; the same text appears in the app (click the version badge).
 
 ## LAMP v7 - Brand look, macro layout, cheat sheet, checks
-*2026-11-08 (updated 2026-12-22, build 2026-12-22.1)*
+*2026-11-08 (updated 2026-12-24, build 2026-12-24.1)*
 
+- Plainer word: the lower-thirds are now called lower-thirds everywhere, not "slides" (step 2 is Check the lower-thirds, step 3 makes Lower-third pictures, and the buttons, messages, step 4 and the guides match).
+- The button under the review now reads "Click here once the lower-thirds look right" and turns into "Lower-thirds checked" when pressed.
+- Each step's title is amber until that step is finished, then it goes back to normal text; the step list on the left matches. Step 4 stays plain until the files exist, and during practice.
+- Step 2 is tidier: the line-break tip (type | where the line should break) is always visible, Level and Seconds are explained by a small (i) icon in the table headings (hover, click or tap it), and the timing numbers and camera preview are folded under Advanced.
+- The Create this week's files button now sits at the bottom of step 3 on every screen size. It used to move to the left column on a computer, away from the steps.
+- Smaller wording changes: the intro says speaker instead of pastor and is shorter, "No evening service?" is on its own line, and step 3's three sentences are on three lines.
+- New test copy: opened from the /staging/ address, LAMP shows a purple TEST COPY bar and installs as a separate "LAMP TEST" app. Nothing changes in the live copy until a tested build is moved over.
 - LAMP now has four steps instead of three. Step 4, Load into the switcher, gives the exact clicks in ATEM Software Control, using that week's real folder and file names, and turns green only when you say you see the buttons. Files that still need loading are remembered if you close LAMP (for example the evening file).
 - New "Do this next" line above the main button always says the next thing to do, and warns if a slide or the date was changed after the files were created.
 - Practice with a made-up sermon (was Try a sample outline) now saves into a separate Practice folder, never into Sunday's. A yellow bar shows while you are practicing, and the switcher file's name starts with PRACTICE.
