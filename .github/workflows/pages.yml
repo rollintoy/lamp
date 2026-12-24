@@ -1,0 +1,66 @@
+# Publishes LAMP to GitHub Pages from TWO branches at once:
+#   main     -> the live app, at the site's top address        (https://<you>.github.io/lamp/)
+#   staging  -> the test copy, at the /staging/ address        (https://<you>.github.io/lamp/staging/)
+# Any push to either branch re-publishes both, so the site always shows the newest main AND the newest staging.
+# Promoting a tested build = merging staging into main (pull request). See .github/STAGING.md.
+name: Publish LAMP (live + test copy)
+
+on:
+  push:
+    branches: [main, staging]
+  workflow_dispatch:          # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One publish at a time; a newer push waits its turn instead of cancelling one in progress.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Get the live app (main)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: site
+
+      - name: Get the test copy (staging)
+        uses: actions/checkout@v4
+        with:
+          ref: staging
+          path: staging-src
+
+      - name: Put the test copy in /staging/ and give it its own app name
+        run: |
+          rm -rf site/.git site/.github site/staging
+          mkdir -p site/staging
+          cp -r staging-src/. site/staging/
+          rm -rf site/staging/.git site/staging/.github
+          touch site/.nojekyll
+          # The test copy installs as a separate app called "LAMP TEST", so it is never mistaken for the live one.
+          python3 - <<'PY'
+          import json
+          p = 'site/staging/manifest.webmanifest'
+          m = json.load(open(p))
+          m['name'] = 'LAMP TEST COPY - not for Sunday'
+          m['short_name'] = 'LAMP TEST'
+          json.dump(m, open(p, 'w'), indent=2)
+          PY
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

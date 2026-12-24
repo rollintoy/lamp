@@ -16,9 +16,12 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if(req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   const path = new URL(req.url).pathname;
-  // Only the app page itself comes from the saved copy. Do NOT include every navigation: opening a PDF in a new tab is a
+  // Only THIS copy's own page comes from the saved copy. Do NOT include every navigation: opening a PDF in a new tab is a
   // navigation too, and used to get index.html (another copy of LAMP) instead of the PDF.
-  const isPage = /\/(index\.html)?$/.test(path);
+  // It must also be this copy's own address: the test copy lives in a /staging/ folder inside the production one, so the
+  // production worker would otherwise answer a visit to /staging/ with the production page (found in testing, 2026-12-24).
+  const home = new URL(self.registration.scope).pathname;          // e.g. /lamp/ (production) or /lamp/staging/ (test copy)
+  const isPage = path === home || path === home + 'index.html';
   // The update check fetches index.html with cache:'no-store' to look at it; let that one go to the network.
   if(req.cache === 'no-store') return;
   e.respondWith(caches.match(isPage ? './index.html' : req).then(hit => hit || fetch(req)));
