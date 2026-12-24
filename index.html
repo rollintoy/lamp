@@ -849,7 +849,7 @@
   .next-go{align-self:flex-start; background:none; border:0; padding:0; font:inherit; font-size:13px; color:#8FD6D8; text-decoration:underline; cursor:pointer;}
   .sidebar #genSummary:empty{display:none;}
   /* big "I am finished with this step" buttons (steps 2 and 4) */
-  .step-done{display:flex; justify-content:flex-end; margin-top:18px; padding-top:16px; border-top:1px solid var(--line);}
+  .step-done{display:flex; justify-content:center; margin-top:18px; padding-top:16px; border-top:1px solid var(--line);}
   .step-done button, .load-steps button{font-size:16px; padding:12px 22px;}
   button.is-done{background:#2F7D5C; border-color:#2F7D5C; color:#fff;}
   /* the Lower-third timing card sits under "Advanced" in step 2 and keeps its dark sidebar colors */
@@ -996,7 +996,7 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
   <div class="practice-bar" id="practiceBar" hidden><span><b>PRACTICE.</b> This is a made-up sermon. Its files go in a folder called Practice, not in Sunday&rsquo;s folder.</span><button type="button" class="text-btn" id="practiceStop">Stop practicing</button></div>
   <!-- What LAMP is for. Hidden as soon as a sermon is in. -->
   <div class="intro" id="intro">
-    <p><b>What LAMP does:</b> it turns the speaker&rsquo;s outline into the words shown at the bottom of the screen, with a button for each on the switcher. Do steps 1 to 4 in order.</p>
+    <p><b>What LAMP does:</b> turns a speaker&rsquo;s outline into lower-thirds and creates macros used in the ATEM software to display the lower-thirds. Do steps 1 to 4 in order.</p>
     <p>First time? <button type="button" class="text-btn" id="sampleBtn">Practice with a made-up sermon</button>. Practice files stay separate from Sunday&rsquo;s.</p>
   </div>
 
@@ -3213,7 +3213,7 @@ function filenameFor(slide){
    LAMP SETTINGS  (the only place switcher facts live: change them here, nowhere else)
    Everything below is used by the macro writer; nothing is hard-coded elsewhere.
    ---------------------------------------------------------------------------- */
-const LAMP_BUILD = '2026-12-24.1';          // shown beside the version badge so you can tell which copy is deployed
+const LAMP_BUILD = '2026-12-24.2';          // shown beside the version badge so you can tell which copy is deployed
 const LAMP_CONFIG = {
   // Names ATEM uses for inputs inside macros (verified against a recorded export).
   // Camera N = the input's number on the switcher (Computer 1 is input 1).
@@ -4476,6 +4476,8 @@ const REVLOG = [
   "date": "2026-11-08",
   "title": "Brand look, macro layout, cheat sheet, checks",
   "items": [
+   "The intro now says what LAMP does in one line: it turns a speaker's outline into lower-thirds and creates the macros the ATEM software uses to show them.",
+   "The \"Click here once the lower-thirds look right\" button is centered under the list.",
    "Plainer word: the lower-thirds are now called lower-thirds everywhere, not \"slides\" (step 2 is Check the lower-thirds, step 3 makes Lower-third pictures, and the buttons, messages, step 4 and the guides match).",
    "The button under the review now reads \"Click here once the lower-thirds look right\" and turns into \"Lower-thirds checked\" when pressed.",
    "Each step's title is amber until that step is finished, then it goes back to normal text; the step list on the left matches. Step 4 stays plain until the files exist, and during practice.",

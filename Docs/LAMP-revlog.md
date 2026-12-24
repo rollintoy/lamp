@@ -3,8 +3,10 @@
 Newest first. Source of truth: the REVLOG list inside `index.html`; the same text appears in the app (click the version badge).
 
 ## LAMP v7 - Brand look, macro layout, cheat sheet, checks
-*2026-11-08 (updated 2026-12-24, build 2026-12-24.1)*
+*2026-11-08 (updated 2026-12-24, build 2026-12-24.2)*
 
+- The intro now says what LAMP does in one line: it turns a speaker's outline into lower-thirds and creates the macros the ATEM software uses to show them.
+- The "Click here once the lower-thirds look right" button is centered under the list.
 - Plainer word: the lower-thirds are now called lower-thirds everywhere, not "slides" (step 2 is Check the lower-thirds, step 3 makes Lower-third pictures, and the buttons, messages, step 4 and the guides match).
 - The button under the review now reads "Click here once the lower-thirds look right" and turns into "Lower-thirds checked" when pressed.
 - Each step's title is amber until that step is finished, then it goes back to normal text; the step list on the left matches. Step 4 stays plain until the files exist, and during practice.
