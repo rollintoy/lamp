@@ -996,7 +996,7 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
   <div class="practice-bar" id="practiceBar" hidden><span><b>PRACTICE.</b> This is a made-up sermon. Its files go in a folder called Practice, not in Sunday&rsquo;s folder.</span><button type="button" class="text-btn" id="practiceStop">Stop practicing</button></div>
   <!-- What LAMP is for. Hidden as soon as a sermon is in. -->
   <div class="intro" id="intro">
-    <p><b>What LAMP does:</b> turns a speaker&rsquo;s outline into lower-thirds and creates macros used in the ATEM software to display the lower-thirds. Do steps 1 to 4 in order.</p>
+    <p><b>What LAMP does:</b> turns a speaker&rsquo;s outline into lower-thirds and creates macros used in the ATEM software to display them. Do steps 1 to 4 in order.</p>
     <p>First time? <button type="button" class="text-btn" id="sampleBtn">Practice with a made-up sermon</button>. Practice files stay separate from Sunday&rsquo;s.</p>
   </div>
 
@@ -3213,7 +3213,7 @@ function filenameFor(slide){
    LAMP SETTINGS  (the only place switcher facts live: change them here, nowhere else)
    Everything below is used by the macro writer; nothing is hard-coded elsewhere.
    ---------------------------------------------------------------------------- */
-const LAMP_BUILD = '2026-12-24.2';          // shown beside the version badge so you can tell which copy is deployed
+const LAMP_BUILD = '2026-12-24.3';          // shown beside the version badge so you can tell which copy is deployed
 const LAMP_CONFIG = {
   // Names ATEM uses for inputs inside macros (verified against a recorded export).
   // Camera N = the input's number on the switcher (Computer 1 is input 1).
@@ -4476,6 +4476,8 @@ const REVLOG = [
   "date": "2026-11-08",
   "title": "Brand look, macro layout, cheat sheet, checks",
   "items": [
+   "The intro now ends \"...to display them.\"",
+   "Step 4 starts fresh when LAMP is opened again after every switcher file was marked Loaded. It only remembers files that still need loading (for example the evening file), so last time's \"Loaded\" no longer shows.",
    "The intro now says what LAMP does in one line: it turns a speaker's outline into lower-thirds and creates the macros the ATEM software uses to show them.",
    "The \"Click here once the lower-thirds look right\" button is centered under the list.",
    "Plainer word: the lower-thirds are now called lower-thirds everywhere, not \"slides\" (step 2 is Check the lower-thirds, step 3 makes Lower-third pictures, and the buttons, messages, step 4 and the guides match).",
@@ -4929,7 +4931,11 @@ function restoreLastExport(){
   try{
     const r = JSON.parse(localStorage.getItem('lamp-last-files') || 'null');
     const now = new Date(), today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-');
-    if(r && r.date >= today && Array.isArray(r.saved)) lastExport = { ...r, when:new Date(r.when), practice:false, sig:'' };   // past Sundays are dropped
+    // Past Sundays are dropped. So is a record with nothing left to load (every switcher file already marked Loaded, or none was made):
+    // there is nothing to remind anyone about, so step 4 starts fresh instead of showing last time's "Loaded".
+    const stillWaiting = r && Array.isArray(r.saved) && r.saved.some(f => f.atem && !f.loaded);
+    if(r && r.date >= today && stillWaiting) lastExport = { ...r, when:new Date(r.when), practice:false, sig:'' };
+    else if(r){ try{ localStorage.removeItem('lamp-last-files'); }catch(e){} }
   }catch(e){}
 }
 
